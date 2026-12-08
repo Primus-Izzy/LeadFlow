@@ -1,0 +1,175 @@
+{
+  "name": "LeadFlow",
+  "tagline": "A simple CRM in Google Sheets with pipeline and automatic follow-up emails",
+  "shortDescription": "Track leads through your sales pipeline, send personalized follow-up emails automatically when leads change stage, and see pipeline value, forecast and win rate.",
+  "description": "LeadFlow turns a Google Sheets spreadsheet into a lightweight CRM. Add leads from the sidebar with their contact details, company, source, stage, deal value and probability, or type them into the Leads sheet. Every lead gets a readable ID, emails are checked and duplicates are refused.\n\nClick a lead to edit it, move it to another stage, see its full history and email it. The pipeline view lists every stage with its leads and total value, and you move a lead with its stage menu. Stages, lead sources and the currency are yours to choose.\n\nWrite one email template per stage with placeholders such as {firstName}, {company} or {value}, with fallbacks like {firstName|there}. Turn on automatic follow-ups and, whenever a lead enters a stage that has a template, the personalized email is queued and sent from your account after the delay you set. Automatic sending is off until you confirm it: you approve the lead addresses in the sheet, only those receive automated mail, each run is capped, and anything else is held for your approval. Emails for leads that have moved on are cancelled, and you can review queued emails in the Email Queue sheet before they go out.\n\nThe dashboard shows open leads, pipeline value, a probability-weighted forecast, win rate, average won deal and days to win, with breakdowns by stage, source and owner and the latest activity.\n\nYour data stays in your spreadsheet. LeadFlow only accesses the spreadsheet you use it in, sends email only to your leads, and calls no outside services.",
+  "category": "Sales & CRM",
+  "features": [
+    "Leads sheet with readable IDs, validation and duplicate detection",
+    "Lead editor with stage changes, history and one-click emails",
+    "Pipeline view with leads and total value per stage",
+    "Custom stages, lead sources and currency",
+    "Email templates per stage with placeholders and fallbacks",
+    "Automatic follow-up emails queued when leads change stage, off until you confirm and approve recipients",
+    "Email Queue sheet to review follow-ups; mail to unapproved addresses is held, with a per-run cap of 50 at most",
+    "Dashboard with pipeline value, weighted forecast, win rate and days to win",
+    "Breakdowns by stage, source and owner, and an activity log"
+  ],
+  "howToUse": [
+    "Open a spreadsheet and choose Extensions > LeadFlow > Settings to set your pipeline stages, lead sources and currency.",
+    "Choose Extensions > LeadFlow > Add New Lead, fill in the lead and click Save lead.",
+    "In the Leads tab, click a lead to edit it, move it to another stage or email it; use Pipeline View to see every stage.",
+    "Open Extensions > LeadFlow > Email Templates, write a template for a stage, then turn on automatic follow-ups and confirm: the lead addresses in the sheet are approved for automated mail from your account (use Approve current lead addresses after adding leads).",
+    "Check Extensions > LeadFlow > Open Dashboard for your pipeline value, forecast and win rate."
+  ],
+  "scopes": [
+    {
+      "scope": "https://www.googleapis.com/auth/spreadsheets.currentonly",
+      "why": "Reads and writes the Leads, Activities, Email Templates and Email Queue sheets of the spreadsheet where the add-on is used. No other spreadsheet is accessed."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/script.container.ui",
+      "why": "Shows the LeadFlow menu, sidebar and help inside Google Sheets."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/script.send_mail",
+      "why": "Sends follow-up emails and emails the user writes to leads, from the user's account, only to the leads' email addresses (automated mail only to addresses the user approved). This is the narrow mail scope; the add-on never reads Gmail."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/script.scriptapp",
+      "why": "Creates and removes the time-driven trigger that sends queued follow-up emails while the user has automatic follow-ups turned on."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/userinfo.email",
+      "why": "Records the user's email address as the owner of new leads, in the activity log, and as the sender of automatic follow-ups."
+    }
+  ],
+  "dataUse": [
+    "LeadFlow reads and writes only the spreadsheet in which it is used: the Leads, Activities, Email Templates and Email Queue sheets.",
+    "Settings (pipeline stages, lead sources, currency, sender name and whether automatic follow-ups are on) are stored in that spreadsheet's document properties.",
+    "The user's approval for automated sending (who enabled it, when, the per-run cap and the approved email addresses) is stored in the user's own user properties for this script, per spreadsheet, and removed when the user turns automation off.",
+    "Emails are sent from the user's account through Google's Apps Script mail service, only to the email addresses of the user's leads, when the user sends them or when a queued follow-up is due.",
+    "The user's email address is stored as the owner of leads they add and in the activity log.",
+    "No data leaves Google: the add-on calls no external services, loads no third-party scripts, fonts or trackers, and collects no analytics."
+  ],
+  "externalServices": [],
+  "keywords": [
+    "CRM",
+    "lead management",
+    "sales pipeline",
+    "deal tracking",
+    "follow-up emails",
+    "email automation",
+    "email templates",
+    "sales forecast",
+    "win rate",
+    "contacts",
+    "small business",
+    "Google Sheets CRM"
+  ],
+  "screenshot": {
+    "open": "showSidebar",
+    "sheet": "Leads",
+    "setup": [
+      {
+        "fn": "addLead",
+        "args": [
+          {
+            "firstName": "Ana",
+            "lastName": "Silva (example)",
+            "email": "ana@example.com",
+            "company": "Acme Example Co",
+            "jobTitle": "CTO",
+            "source": "Referral",
+            "stage": "Proposal",
+            "value": "15000"
+          }
+        ]
+      },
+      {
+        "fn": "addLead",
+        "args": [
+          {
+            "firstName": "Ben",
+            "lastName": "Ode (example)",
+            "email": "ben@example.org",
+            "company": "Globex Example",
+            "source": "Website",
+            "stage": "Qualified",
+            "value": "5000",
+            "probability": "60"
+          }
+        ]
+      },
+      {
+        "fn": "addLead",
+        "args": [
+          {
+            "firstName": "Chloe",
+            "lastName": "Martin (example)",
+            "email": "chloe@example.net",
+            "company": "Initech Example",
+            "source": "Trade Show",
+            "stage": "New",
+            "value": "3200"
+          }
+        ]
+      },
+      {
+        "fn": "addLead",
+        "args": [
+          {
+            "firstName": "Dev",
+            "lastName": "Patel (example)",
+            "email": "dev@example.com",
+            "company": "Umbrella Example",
+            "source": "Referral",
+            "stage": "Negotiation",
+            "value": "22000",
+            "probability": "70"
+          }
+        ]
+      },
+      {
+        "fn": "addLead",
+        "args": [
+          {
+            "firstName": "Eva",
+            "lastName": "Novak (example)",
+            "email": "eva@example.org",
+            "company": "Stark Example",
+            "source": "Website",
+            "stage": "New",
+            "value": "8000"
+          }
+        ]
+      },
+      {
+        "fn": "updateLeadStage",
+        "args": [
+          "LEAD-0005",
+          "Closed Won"
+        ]
+      },
+      {
+        "fn": "updateLeadStage",
+        "args": [
+          "LEAD-0003",
+          "Closed Lost"
+        ]
+      },
+      {
+        "fn": "saveEmailTemplate",
+        "args": [
+          {
+            "stage": "Proposal",
+            "name": "Proposal follow-up",
+            "subject": "Your proposal, {firstName|there}",
+            "body": "Hi {firstName|there},\n\nJust checking whether you had a chance to look at the proposal for {company}.",
+            "delayHours": "48"
+          }
+        ]
+      }
+    ]
+  }
+}

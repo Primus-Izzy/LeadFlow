@@ -5,954 +5,949 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>LeadFlow - CRM Dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Google Sans', sans-serif; font-size: 14px; line-height: 1.5; color: #202124; background-color: #ffffff; }
-        .container { padding: 16px; max-width: 100%; }
-        .header { text-align: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #e8eaed; }
-        .header h1 { font-size: 20px; font-weight: 500; color: #1a73e8; margin-bottom: 4px; }
-        .header p { font-size: 12px; color: #5f6368; }
-        .tabs { display: flex; border-bottom: 1px solid #e8eaed; margin-bottom: 20px; overflow-x: auto; }
-        .tab { flex: 1; padding: 12px 8px; text-align: center; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; font-weight: 500; font-size: 11px; white-space: nowrap; min-width: 70px; }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: 'Google Sans', Roboto, Arial, sans-serif; font-size: 13px; line-height: 1.45; color: #202124; background-color: #ffffff; }
+        .container { padding: 0 12px 72px; }
+        .tabs { position: sticky; top: 0; z-index: 2; display: flex; margin: 0 -12px 12px; padding: 0 2px; border-bottom: 1px solid #e8eaed; background-color: #ffffff; }
+        .tab { flex: 1; padding: 10px 1px 8px; border: 0; border-bottom: 2px solid transparent; background: none; color: #5f6368; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
         .tab:hover { background-color: #f8f9fa; }
         .tab.active { color: #1a73e8; border-bottom-color: #1a73e8; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
-        .form-group { margin-bottom: 16px; }
-        .form-label { display: block; font-weight: 500; margin-bottom: 6px; font-size: 13px; color: #3c4043; }
-        .form-input, .form-select, .form-textarea { width: 100%; padding: 8px 12px; border: 1px solid #dadce0; border-radius: 4px; font-size: 13px; transition: border-color 0.2s; font-family: inherit; }
+        .section { margin-bottom: 12px; padding: 12px; border: 1px solid #e8eaed; border-radius: 8px; scroll-margin-top: 52px; }
+        .section h3 { margin: 0 0 8px; color: #3c4043; font-size: 13px; font-weight: 600; }
+        .form-group { margin-bottom: 8px; }
+        .form-label { display: block; margin-bottom: 3px; color: #3c4043; font-size: 12px; font-weight: 500; }
+        .form-input, .form-select, .form-textarea { width: 100%; padding: 6px 8px; border: 1px solid #dadce0; border-radius: 4px; background-color: #ffffff; color: #202124; font: inherit; font-size: 13px; }
+        .form-textarea { min-height: 64px; resize: vertical; }
         .form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2); }
-        .form-textarea { resize: vertical; min-height: 80px; }
-        .input-group { display: flex; gap: 8px; }
-        .input-group .form-input { flex: 1; }
-        .btn { padding: 8px 16px; border: none; border-radius: 4px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
-        .btn-primary { background-color: #1a73e8; color: white; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .form-row > * { min-width: 0; }
+        .hint { margin: 3px 0 0; color: #5f6368; font-size: 11px; }
+        .warning { background: #fef7e0; border: 1px solid #f9ab00; border-radius: 4px; padding: 8px; font-size: 12px; color: #3c4043; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 7px 12px; border: 1px solid transparent; border-radius: 4px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+        .btn-primary { background-color: #1a73e8; color: #ffffff; }
         .btn-primary:hover { background-color: #1557b0; }
-        .btn-secondary { background-color: #f8f9fa; color: #3c4043; border: 1px solid #dadce0; }
+        .btn-secondary { border-color: #dadce0; background-color: #ffffff; color: #1a73e8; }
         .btn-secondary:hover { background-color: #e8f0fe; }
-        .btn-success { background-color: #34a853; color: white; }
-        .btn-success:hover { background-color: #2d9643; }
-        .btn-warning { background-color: #fbbc04; color: #202124; }
-        .btn-warning:hover { background-color: #f9ab00; }
-        .btn-danger { background-color: #ea4335; color: white; }
-        .btn-danger:hover { background-color: #d33b2c; }
-        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-        .btn-full { width: 100%; justify-content: center; }
-        .btn-small { padding: 6px 12px; font-size: 12px; }
-        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
-        .stat-card { background-color: #f8f9fa; border-radius: 8px; padding: 12px; text-align: center; border: 1px solid #e8eaed; }
-        .stat-number { font-size: 24px; font-weight: 600; color: #1a73e8; margin-bottom: 4px; }
-        .stat-label { font-size: 12px; color: #5f6368; }
-        .pipeline-stage { background-color: #ffffff; border: 1px solid #e8eaed; border-radius: 6px; padding: 12px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; }
-        .pipeline-stage:hover { border-color: #1a73e8; background-color: #f8f9fa; }
-        .pipeline-stage.selected { border-color: #1a73e8; background-color: #e8f0fe; }
-        .stage-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-        .stage-name { font-weight: 500; color: #3c4043; }
-        .stage-count { background-color: #1a73e8; color: white; border-radius: 12px; padding: 2px 8px; font-size: 12px; }
-        .stage-value { font-size: 12px; color: #5f6368; }
-        .lead-card { border: 1px solid #e8eaed; border-radius: 6px; padding: 12px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; }
+        .btn-success { background-color: #188038; color: #ffffff; }
+        .btn-danger { border-color: #f2b8b5; background-color: #ffffff; color: #d93025; }
+        .btn-small { padding: 3px 8px; font-size: 12px; }
+        .btn-full { width: 100%; }
+        .btn:disabled { opacity: 0.6; cursor: default; }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+        .stat-card { padding: 8px 6px; border: 1px solid #e8eaed; border-radius: 8px; background-color: #f8f9fa; text-align: center; }
+        .stat-number { color: #1a73e8; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+        .stat-label { color: #5f6368; font-size: 11px; letter-spacing: 0.3px; text-transform: uppercase; }
+        .line { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px solid #f1f3f4; font-size: 12px; }
+        .line:last-child { border-bottom: 0; }
+        .line span:first-child { min-width: 0; overflow-wrap: anywhere; }
+        .line span:last-child { white-space: nowrap; }
+        .lead-card { margin-bottom: 8px; padding: 8px 10px; border: 1px solid #e8eaed; border-radius: 8px; cursor: pointer; }
         .lead-card:hover { border-color: #1a73e8; background-color: #f8f9fa; }
-        .lead-card.selected { border-color: #1a73e8; background-color: #e8f0fe; }
-        .lead-name { font-weight: 500; margin-bottom: 4px; }
-        .lead-company { font-size: 12px; color: #5f6368; margin-bottom: 4px; }
-        .lead-details { font-size: 12px; color: #5f6368; }
-        .lead-value { font-weight: 500; color: #34a853; }
-        .activity-item { border-left: 3px solid #1a73e8; padding: 8px 12px; margin-bottom: 8px; background-color: #f8f9fa; border-radius: 0 4px 4px 0; }
-        .activity-type { font-weight: 500; font-size: 12px; color: #1a73e8; }
-        .activity-description { font-size: 13px; margin: 4px 0; }
-        .activity-meta { font-size: 11px; color: #5f6368; }
-        .email-template { border: 1px solid #e8eaed; border-radius: 6px; padding: 12px; margin-bottom: 8px; }
-        .template-name { font-weight: 500; margin-bottom: 8px; }
-        .template-subject { font-size: 12px; color: #5f6368; margin-bottom: 4px; }
-        .template-actions { display: flex; gap: 8px; margin-top: 8px; }
-        .stage-filter { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 16px; }
-        .stage-chip { padding: 4px 8px; border-radius: 12px; font-size: 11px; cursor: pointer; transition: all 0.2s; border: 1px solid #dadce0; background-color: #ffffff; }
-        .stage-chip.active { background-color: #1a73e8; color: white; border-color: #1a73e8; }
-        .stage-chip:hover { background-color: #f0f0f0; }
-        .stage-chip.active:hover { background-color: #1557b0; }
-        .search-box { position: relative; margin-bottom: 16px; }
-        .search-box input { padding-left: 40px; }
-        .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #5f6368; font-size: 18px; }
-        .automation-status { padding: 12px; border-radius: 6px; margin-bottom: 16px; text-align: center; }
-        .automation-status.enabled { background-color: #e6f4ea; color: #137333; }
-        .automation-status.disabled { background-color: #fce8e6; color: #d93025; }
+        .lead-top { display: flex; justify-content: space-between; gap: 8px; }
+        .lead-name { color: #3c4043; font-weight: 600; overflow-wrap: anywhere; }
+        .lead-value { color: #188038; font-weight: 600; white-space: nowrap; }
+        .lead-meta { color: #5f6368; font-size: 12px; overflow-wrap: anywhere; }
+        .chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+        .chip { padding: 2px 8px; border: 1px solid #dadce0; border-radius: 12px; background-color: #ffffff; color: #3c4043; font: inherit; font-size: 11px; cursor: pointer; }
+        .chip.active { border-color: #1a73e8; background-color: #1a73e8; color: #ffffff; }
+        .badge { display: inline-block; padding: 0 7px; border-radius: 10px; background-color: #e8f0fe; color: #1967d2; font-size: 11px; line-height: 18px; }
+        .badge-success { background-color: #e6f4ea; color: #137333; }
+        .badge-muted { background-color: #f1f3f4; color: #5f6368; }
+        .stage-block { margin-bottom: 10px; border: 1px solid #e8eaed; border-radius: 8px; }
+        .stage-head { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-bottom: 1px solid #e8eaed; background-color: #f8f9fa; border-radius: 8px 8px 0 0; font-weight: 600; }
+        .stage-head .count { color: #5f6368; font-weight: 400; font-size: 12px; }
+        .stage-lead { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-bottom: 1px solid #f1f3f4; font-size: 12px; }
+        .stage-lead:last-child { border-bottom: 0; }
+        .stage-lead .who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        .stage-lead select { width: 104px; padding: 2px 4px; border: 1px solid #dadce0; border-radius: 4px; font: inherit; font-size: 11px; }
+        .activity-item { margin-bottom: 6px; padding: 4px 8px; border-left: 3px solid #1a73e8; border-radius: 0 4px 4px 0; background-color: #f8f9fa; }
+        .activity-type { color: #1a73e8; font-size: 11px; font-weight: 600; }
+        .activity-description { font-size: 12px; overflow-wrap: anywhere; }
+        .activity-meta { color: #5f6368; font-size: 11px; }
+        .template { margin-bottom: 8px; padding: 8px 10px; border: 1px solid #e8eaed; border-radius: 8px; }
+        .template-name { font-weight: 600; overflow-wrap: anywhere; }
+        .template-subject { color: #5f6368; font-size: 12px; overflow-wrap: anywhere; }
+        .status-box { padding: 8px 10px; border-radius: 6px; font-size: 12px; }
+        .status-box.on { background-color: #e6f4ea; color: #137333; }
+        .status-box.off { background-color: #f1f3f4; color: #3c4043; }
+        .empty, .loading { padding: 12px 8px; color: #5f6368; font-size: 12px; text-align: center; }
         .hidden { display: none !important; }
-        .success { background-color: #e6f4ea; color: #137333; padding: 8px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; }
-        .error { background-color: #fce8e6; color: #d93025; padding: 8px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; }
-        .warning { background-color: #fef7e0; color: #ea8600; padding: 8px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; }
-        .help-text { font-size: 12px; color: #5f6368; margin-top: 4px; }
-        .loading { text-align: center; padding: 20px; color: #5f6368; }
+        .toast { position: fixed; right: 8px; bottom: 8px; left: 8px; z-index: 10; padding: 8px 10px; border-radius: 6px; box-shadow: 0 2px 6px rgba(60, 64, 67, 0.3); font-size: 12px; overflow-wrap: anywhere; }
+        .toast.success { background-color: #e6f4ea; color: #137333; }
+        .toast.error { background-color: #fce8e6; color: #c5221f; }
+        .toast.info { background-color: #e8f0fe; color: #1967d2; }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <h1><i class="material-icons" style="vertical-align: middle; margin-right: 8px;">trending_up</i>LeadFlow</h1>
-            <p>CRM & Sales Pipeline Management</p>
-        </div>
-
-        <div class="tabs">
-            <div class="tab active" onclick="switchTab('dashboard')">Dashboard</div>
-            <div class="tab" onclick="switchTab('leads')">Leads</div>
-            <div class="tab" onclick="switchTab('pipeline')">Pipeline</div>
-            <div class="tab" onclick="switchTab('email')">Email</div>
-            <div class="tab" onclick="switchTab('analytics')">Analytics</div>
-            <div class="tab" onclick="switchTab('settings')">Settings</div>
+        <div class="tabs" role="tablist">
+            <button type="button" class="tab" role="tab" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
+            <button type="button" class="tab" role="tab" data-tab="leads" onclick="switchTab('leads')">Leads</button>
+            <button type="button" class="tab" role="tab" data-tab="pipeline" onclick="switchTab('pipeline')">Pipeline</button>
+            <button type="button" class="tab" role="tab" data-tab="email" onclick="switchTab('email')">Emails</button>
+            <button type="button" class="tab" role="tab" data-tab="settings" onclick="switchTab('settings')">Settings</button>
         </div>
 
         <!-- Dashboard Tab -->
-        <div id="dashboard-tab" class="tab-content active">
+        <div id="dashboard-tab" class="tab-content">
             <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-number" id="total-leads">0</div>
-                    <div class="stat-label">Total Leads</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number" id="pipeline-value">$0</div>
-                    <div class="stat-label">Pipeline Value</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number" id="conversion-rate">0%</div>
-                    <div class="stat-label">Conversion Rate</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-number" id="avg-deal-size">$0</div>
-                    <div class="stat-label">Avg Deal Size</div>
-                </div>
+                <div class="stat-card"><div class="stat-number" id="open-leads">0</div><div class="stat-label">Open leads</div></div>
+                <div class="stat-card"><div class="stat-number" id="pipeline-value">0</div><div class="stat-label">Pipeline value</div></div>
+                <div class="stat-card"><div class="stat-number" id="weighted-value">0</div><div class="stat-label">Weighted forecast</div></div>
+                <div class="stat-card"><div class="stat-number" id="win-rate">–</div><div class="stat-label">Win rate</div></div>
+                <div class="stat-card"><div class="stat-number" id="avg-deal-size">0</div><div class="stat-label">Avg won deal</div></div>
+                <div class="stat-card"><div class="stat-number" id="sales-cycle">–</div><div class="stat-label">Avg days to win</div></div>
             </div>
-
-            <div class="form-group">
-                <button class="btn btn-primary btn-full" onclick="refreshDashboard()">
-                    <i class="material-icons">refresh</i>
-                    Refresh Dashboard
-                </button>
-            </div>
-
-            <div id="recent-activities">
-                <div class="form-label">Recent Activities</div>
-                <div id="activities-list">
-                    <div class="loading">Loading activities...</div>
-                </div>
-            </div>
+            <p class="hint" style="margin: -4px 0 8px;">Pipeline value counts open deals; the forecast weights each by its probability (or the stage default). Win rate = won ÷ (won + lost).</p>
+            <button type="button" class="btn btn-secondary btn-full" onclick="refreshDashboard()">Refresh dashboard</button>
+            <div class="section" style="margin-top: 10px;"><h3>By stage</h3><div id="stage-breakdown"><div class="loading">Loading...</div></div></div>
+            <div class="section"><h3>Lead sources</h3><div id="source-breakdown"></div></div>
+            <div class="section"><h3>Owners</h3><div id="owner-breakdown"></div></div>
+            <div class="section"><h3>Recent activity</h3><div id="activities-list"><div class="loading">Loading...</div></div></div>
         </div>
 
         <!-- Leads Tab -->
         <div id="leads-tab" class="tab-content">
-            <div class="form-group">
-                <button class="btn btn-success btn-full" onclick="showAddLeadForm()">
-                    <i class="material-icons">person_add</i>
-                    Add New Lead
-                </button>
+            <div class="btn-row" style="margin-top: 0;">
+                <button type="button" class="btn btn-primary" id="add-lead-btn" onclick="openLeadForm()">+ Add lead</button>
+                <button type="button" class="btn btn-secondary" onclick="loadLeads()">Refresh</button>
             </div>
 
-            <div class="search-box">
-                <i class="material-icons search-icon">search</i>
-                <input type="text" class="form-input" id="lead-search" placeholder="Search leads..." onkeyup="filterLeads()">
-            </div>
+            <div id="lead-form" class="section hidden" style="margin-top: 10px;">
+                <h3 id="lead-form-title">New lead</h3>
+                <div class="form-row form-group">
+                    <div><label class="form-label" for="lead-first-name">First name</label><input type="text" class="form-input" id="lead-first-name"></div>
+                    <div><label class="form-label" for="lead-last-name">Last name</label><input type="text" class="form-input" id="lead-last-name"></div>
+                </div>
+                <div class="form-group"><label class="form-label" for="lead-email">Email</label><input type="email" class="form-input" id="lead-email"></div>
+                <div class="form-row form-group">
+                    <div><label class="form-label" for="lead-phone">Phone</label><input type="tel" class="form-input" id="lead-phone"></div>
+                    <div><label class="form-label" for="lead-company">Company</label><input type="text" class="form-input" id="lead-company"></div>
+                </div>
+                <div class="form-group"><label class="form-label" for="lead-job-title">Job title</label><input type="text" class="form-input" id="lead-job-title"></div>
+                <div class="form-row form-group">
+                    <div><label class="form-label" for="lead-source">Source</label><select class="form-select" id="lead-source"></select></div>
+                    <div><label class="form-label" for="lead-stage">Stage</label><select class="form-select" id="lead-stage"></select></div>
+                </div>
+                <div class="form-row form-group">
+                    <div><label class="form-label" for="lead-value" id="lead-value-label">Deal value</label><input type="number" class="form-input" id="lead-value" min="0" step="0.01"></div>
+                    <div><label class="form-label" for="lead-probability">Probability %</label><input type="number" class="form-input" id="lead-probability" min="0" max="100"></div>
+                </div>
+                <div class="form-row form-group">
+                    <div><label class="form-label" for="lead-close-date">Expected close</label><input type="date" class="form-input" id="lead-close-date"></div>
+                    <div><label class="form-label" for="lead-tags">Tags</label><input type="text" class="form-input" id="lead-tags"></div>
+                </div>
+                <div class="form-group"><label class="form-label" for="lead-owner">Owner</label><input type="text" class="form-input" id="lead-owner" placeholder="Defaults to you"></div>
+                <div class="form-group"><label class="form-label" for="lead-notes">Notes</label><textarea class="form-textarea" id="lead-notes"></textarea></div>
+                <div class="btn-row">
+                    <button type="button" class="btn btn-primary" id="lead-save-btn" onclick="saveLead()">Save lead</button>
+                    <button type="button" class="btn btn-secondary" onclick="hideLeadForm()">Close</button>
+                </div>
 
-            <div class="stage-filter" id="stage-filter">
-                <div class="stage-chip active" data-stage="" onclick="filterByStage('')">All</div>
-                <div class="stage-chip" data-stage="New" onclick="filterByStage('New')">New</div>
-                <div class="stage-chip" data-stage="Qualified" onclick="filterByStage('Qualified')">Qualified</div>
-                <div class="stage-chip" data-stage="Proposal" onclick="filterByStage('Proposal')">Proposal</div>
-                <div class="stage-chip" data-stage="Negotiation" onclick="filterByStage('Negotiation')">Negotiation</div>
-                <div class="stage-chip" data-stage="Closed Won" onclick="filterByStage('Closed Won')">Won</div>
-                <div class="stage-chip" data-stage="Closed Lost" onclick="filterByStage('Closed Lost')">Lost</div>
-            </div>
-
-            <div id="leads-list">
-                <div class="loading">Loading leads...</div>
-            </div>
-
-            <!-- Add Lead Form Modal -->
-            <div id="add-lead-form" class="hidden">
-                <div style="border-top: 2px solid #1a73e8; padding-top: 16px; margin-top: 16px;">
-                    <div class="form-label" style="margin-bottom: 12px;">Add New Lead</div>
-                    
-                    <div class="input-group">
-                        <input type="text" class="form-input" id="new-first-name" placeholder="First Name">
-                        <input type="text" class="form-input" id="new-last-name" placeholder="Last Name">
+                <div id="lead-extra" class="hidden">
+                    <h3 style="margin-top: 14px;">Email this lead</h3>
+                    <div class="form-row form-group">
+                        <select class="form-select" id="lead-template" aria-label="Email template"></select>
+                        <button type="button" class="btn btn-secondary" id="lead-preview-btn" onclick="previewLeadEmail()">Use template</button>
                     </div>
-
-                    <div class="form-group">
-                        <input type="email" class="form-input" id="new-email" placeholder="Email Address">
-                    </div>
-
-                    <div class="input-group">
-                        <input type="text" class="form-input" id="new-phone" placeholder="Phone">
-                        <input type="text" class="form-input" id="new-company" placeholder="Company">
-                    </div>
-
-                    <div class="form-group">
-                        <input type="text" class="form-input" id="new-job-title" placeholder="Job Title">
-                    </div>
-
-                    <div class="input-group">
-                        <select class="form-select" id="new-lead-source" aria-label="Lead source">
-                            <option value="">Lead Source</option>
-                            <option value="Website">Website</option>
-                            <option value="Referral">Referral</option>
-                            <option value="Cold Call">Cold Call</option>
-                            <option value="Social Media">Social Media</option>
-                            <option value="Email Campaign">Email Campaign</option>
-                            <option value="Trade Show">Trade Show</option>
-                            <option value="Other">Other</option>
-                        </select>
-                        <select class="form-select" id="new-stage" aria-label="Pipeline stage">
-                            <option value="New">New</option>
-                            <option value="Qualified">Qualified</option>
-                            <option value="Proposal">Proposal</option>
-                            <option value="Negotiation">Negotiation</option>
-                        </select>
-                    </div>
-
-                    <div class="input-group">
-                        <input type="number" class="form-input" id="new-value" placeholder="Deal Value ($)">
-                        <input type="number" class="form-input" id="new-probability" placeholder="Probability (%)" min="0" max="100">
-                    </div>
-
-                    <div class="form-group">
-                        <textarea class="form-textarea" id="new-notes" placeholder="Notes about this lead..."></textarea>
-                    </div>
-
-                    <div class="input-group">
-                        <button class="btn btn-success" onclick="saveLead()">
-                            <i class="material-icons">save</i>
-                            Save Lead
-                        </button>
-                        <button class="btn btn-secondary" onclick="hideAddLeadForm()">
-                            <i class="material-icons">cancel</i>
-                            Cancel
-                        </button>
-                    </div>
+                    <div class="form-group"><input type="text" class="form-input" id="lead-email-subject" placeholder="Subject"></div>
+                    <div class="form-group"><textarea class="form-textarea" id="lead-email-body" rows="6" placeholder="Message ({firstName} and other placeholders are filled in)"></textarea></div>
+                    <button type="button" class="btn btn-primary" id="lead-send-btn" onclick="sendLeadEmail()">Send email</button>
+                    <h3 style="margin-top: 14px;">History</h3>
+                    <div id="lead-activities"></div>
                 </div>
             </div>
+
+            <div class="form-group" style="margin-top: 10px;">
+                <input type="search" class="form-input" id="lead-search" placeholder="Search name, email, company...">
+            </div>
+            <div class="chips" id="stage-chips"></div>
+            <div id="leads-list"><div class="loading">Loading leads...</div></div>
         </div>
 
         <!-- Pipeline Tab -->
         <div id="pipeline-tab" class="tab-content">
-            <div class="form-group">
-                <button class="btn btn-primary btn-full" onclick="loadPipelineView()">
-                    <i class="material-icons">view_column</i>
-                    Refresh Pipeline
-                </button>
-            </div>
-
-            <div id="pipeline-stages">
-                <div class="loading">Loading pipeline...</div>
-            </div>
+            <button type="button" class="btn btn-secondary btn-full" onclick="loadPipelineView()">Refresh pipeline</button>
+            <p class="hint">Move a lead with its stage menu. Moving it may queue the new stage's email when automatic follow-ups are on.</p>
+            <div id="pipeline-stages" style="margin-top: 8px;"><div class="loading">Loading pipeline...</div></div>
         </div>
 
-        <!-- Email Templates Tab -->
+        <!-- Emails Tab -->
         <div id="email-tab" class="tab-content">
-            <div class="automation-status disabled" id="email-automation-status">
-                <strong>Email Automation: Disabled</strong><br>
-                <span>Set up automated follow-ups below</span>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label" for="template-name">Email Template Name:</label>
-                <input type="text" class="form-input" id="template-name" placeholder="Welcome Email">
-            </div>
-
-            <div class="form-group">
-                <label class="form-label" for="template-subject">Email Subject:</label>
-                <input type="text" class="form-input" id="template-subject" placeholder="Welcome to {company}!">
-                <div class="help-text">Use {firstName}, {lastName}, {company} for personalization</div>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label" for="template-body">Email Body:</label>
-                <textarea class="form-textarea" id="template-body" placeholder="Hi {firstName},&#10;&#10;Thank you for your interest in our services..."></textarea>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label" for="template-stage">Trigger Stage:</label>
-                <select class="form-select" id="template-stage">
-                    <option value="New">New Lead</option>
-                    <option value="Qualified">Qualified</option>
-                    <option value="Proposal">Proposal Sent</option>
-                    <option value="Negotiation">In Negotiation</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label" for="template-delay">Delay (hours):</label>
-                <input type="number" class="form-input" id="template-delay" value="24" min="1" max="168">
-            </div>
-
-            <div class="form-group">
-                <button class="btn btn-success btn-full" onclick="saveEmailTemplate()">
-                    <i class="material-icons">save</i>
-                    Save Email Template
-                </button>
-            </div>
-
-            <div class="warning">
-                <strong>Automated sending sends mail from your account.</strong>
-                Enabling it approves the lead addresses that are in the sheet right now.
-                Messages queued later for any other address are held, not sent, until you approve them.
-                Every send is written to the Activities sheet.
-            </div>
-
-            <div class="form-group">
-                <label class="form-label" for="automation-max-per-run">Maximum emails per hourly run:</label>
-                <input type="number" class="form-input" id="automation-max-per-run" value="25" min="1" max="50">
-                <div class="help-text">Hard ceiling is 50 per run.</div>
-            </div>
-
-            <div class="form-group">
-                <button class="btn btn-primary btn-full" onclick="toggleEmailAutomation()">
-                    <i class="material-icons">autorenew</i>
-                    <span id="automation-toggle-text">Enable Automation</span>
-                </button>
-            </div>
-
-            <div class="form-group">
-                <button class="btn btn-secondary btn-full" onclick="approveCurrentRecipients()">
-                    <i class="material-icons">how_to_reg</i>
-                    Approve Current Lead Addresses
-                </button>
-                <div class="help-text">Re-approves every valid lead address currently in the sheet.</div>
-            </div>
-
-            <div id="automation-details" class="help-text"></div>
-
-            <div id="email-templates-list">
-                <div class="form-label">Saved Templates</div>
-                <div class="loading">Loading templates...</div>
-            </div>
-        </div>
-
-        <!-- Analytics Tab -->
-        <div id="analytics-tab" class="tab-content">
-            <div class="form-group">
-                <button class="btn btn-primary btn-full" onclick="generateAnalytics()">
-                    <i class="material-icons">analytics</i>
-                    Generate Analytics Report
-                </button>
-            </div>
-
-            <div id="analytics-results" class="hidden">
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-number" id="analytics-total-leads">0</div>
-                        <div class="stat-label">Total Leads</div>
+            <div class="section">
+                <h3>Automatic follow-ups</h3>
+                <div id="automation-status" class="status-box off">Loading...</div>
+                <div class="warning" style="margin-top: 8px;">
+                    <strong>Automated sending sends mail from your account.</strong>
+                    Turning it on approves the lead addresses that are in the sheet right now. Messages queued later for any other address are held, not sent, until you approve them. Every send is written to the Activities sheet.
+                </div>
+                <div class="form-row form-group" style="margin-top: 8px;">
+                    <div>
+                        <label class="form-label" for="check-interval">Check every</label>
+                        <select class="form-select" id="check-interval">
+                            <option value="1">1 hour</option>
+                            <option value="2">2 hours</option>
+                            <option value="4">4 hours</option>
+                            <option value="6">6 hours</option>
+                            <option value="8">8 hours</option>
+                            <option value="12">12 hours</option>
+                        </select>
                     </div>
-                    <div class="stat-card">
-                        <div class="stat-number" id="analytics-pipeline-value">$0</div>
-                        <div class="stat-label">Pipeline Value</div>
+                    <div>
+                        <label class="form-label" for="automation-max-per-run">Max emails per run</label>
+                        <input type="number" class="form-input" id="automation-max-per-run" value="25" min="1" max="50">
                     </div>
                 </div>
-
                 <div class="form-group">
-                    <div class="form-label">Stage Distribution</div>
-                    <div id="stage-distribution"></div>
+                    <button type="button" class="btn btn-primary btn-full" id="automation-btn" onclick="toggleEmailAutomation()">Turn on</button>
                 </div>
-
                 <div class="form-group">
-                    <div class="form-label">Lead Sources</div>
-                    <div id="source-distribution"></div>
+                    <button type="button" class="btn btn-secondary btn-full" id="approve-btn" onclick="approveCurrentRecipients()">Approve current lead addresses</button>
+                    <p class="hint">Approves every valid lead address in the Leads sheet now, and releases held emails for them. Needs automatic follow-ups to be on.</p>
                 </div>
+                <div id="automation-details" class="hint"></div>
+                <p class="hint">When a lead enters a stage that has a template, the email is queued in the Email Queue sheet and sent from your account once its delay has passed. Emails for leads that have moved on are cancelled. The hard limit is 50 emails per run.</p>
+            </div>
 
-                <div class="form-group">
-                    <div class="form-label">Top Performers</div>
-                    <div id="top-performers"></div>
+            <div class="section">
+                <h3>Queue</h3>
+                <div id="queue-summary" class="hint">Loading...</div>
+                <button type="button" class="btn btn-secondary btn-small" id="send-due-btn" onclick="sendDueEmailsNow()" style="margin-top: 6px;">Send due emails now</button>
+            </div>
+
+            <div class="section" id="template-editor">
+                <h3 id="template-editor-title">New template</h3>
+                <div class="form-row form-group">
+                    <div><label class="form-label" for="template-stage">Stage</label><select class="form-select" id="template-stage"></select></div>
+                    <div><label class="form-label" for="template-delay">Delay (hours)</label><input type="number" class="form-input" id="template-delay" value="24" min="0" max="720"></div>
                 </div>
+                <div class="form-group"><label class="form-label" for="template-name">Template name</label><input type="text" class="form-input" id="template-name" placeholder="Welcome email"></div>
+                <div class="form-group"><label class="form-label" for="template-subject">Subject</label><input type="text" class="form-input" id="template-subject" placeholder="Welcome, {firstName}!"></div>
+                <div class="form-group"><label class="form-label" for="template-body">Message</label><textarea class="form-textarea" id="template-body" rows="7" placeholder="Hi {firstName|there},&#10;&#10;Thanks for your interest in working with us..."></textarea></div>
+                <p class="hint" id="placeholder-help">Placeholders: {firstName} {lastName} {fullName} {company} {jobTitle} {email} {phone} {stage} {source} {value} {owner}. Add a fallback after a bar: {firstName|there}.</p>
+                <div class="btn-row">
+                    <button type="button" class="btn btn-success" id="template-save-btn" onclick="saveEmailTemplate()">Save template</button>
+                    <button type="button" class="btn btn-secondary" onclick="clearTemplateForm()">Clear</button>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>Saved templates</h3>
+                <div id="email-templates-list"><div class="loading">Loading templates...</div></div>
             </div>
         </div>
 
         <!-- Settings Tab -->
         <div id="settings-tab" class="tab-content">
-            <div class="form-group">
-                <label class="form-label" for="default-stages">Default Pipeline Stages:</label>
-                <textarea class="form-textarea" id="default-stages" placeholder="New&#10;Qualified&#10;Proposal&#10;Negotiation&#10;Closed Won&#10;Closed Lost"></textarea>
-                <div class="help-text">One stage per line</div>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label" for="default-sources">Default Lead Sources:</label>
-                <textarea class="form-textarea" id="default-sources" placeholder="Website&#10;Referral&#10;Cold Call&#10;Social Media&#10;Email Campaign"></textarea>
-                <div class="help-text">One source per line</div>
-            </div>
-
-            <div class="form-group">
-                <label style="display: flex; align-items: center; gap: 8px;">
-                    <input type="checkbox" id="auto-email-enabled">
-                    Queue follow-up emails when a lead changes stage
-                </label>
-                <div class="help-text">Queues messages only. Actual sending stays off until you enable it on the Email Templates tab.</div>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label" for="email-check-interval">Email Check Interval (hours):</label>
-                <input type="number" class="form-input" id="email-check-interval" value="1" min="1" max="24">
-            </div>
-
-            <div class="form-group">
-                <button class="btn btn-success btn-full" onclick="saveSettings()">
-                    <i class="material-icons">save</i>
-                    Save Settings
-                </button>
+            <div class="section">
+                <h3>Pipeline</h3>
+                <div class="form-group">
+                    <label class="form-label" for="settings-stages">Open stages, in order</label>
+                    <textarea class="form-textarea" id="settings-stages" rows="5"></textarea>
+                    <p class="hint">One stage per line. Closed Won and Closed Lost are always available. Leads in a stage you remove keep it and still appear in the pipeline.</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="settings-sources">Lead sources</label>
+                    <textarea class="form-textarea" id="settings-sources" rows="5"></textarea>
+                    <p class="hint">One source per line.</p>
+                </div>
+                <div class="form-row form-group">
+                    <div><label class="form-label" for="settings-currency">Currency</label><select class="form-select" id="settings-currency"></select></div>
+                    <div><label class="form-label" for="settings-sender">Email sender name</label><input type="text" class="form-input" id="settings-sender" placeholder="Your name"></div>
+                </div>
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 8px;" for="settings-queue-emails">
+                        <input type="checkbox" id="settings-queue-emails">
+                        Queue follow-up emails when a lead changes stage
+                    </label>
+                    <p class="hint">Queues messages in the Email Queue sheet only. Nothing is sent until you turn on automatic sending on the Emails tab. Automatic sending queues emails by itself while it is on.</p>
+                </div>
+                <button type="button" class="btn btn-success btn-full" id="settings-save-btn" onclick="saveSettings()">Save settings</button>
             </div>
         </div>
-
-        <div id="status-message"></div>
     </div>
 
-    <script>
-        let currentLeads = [];
-        let currentFilter = { stage: '', search: '' };
-        let leadFlowSettings = {};
+    <div id="status-message" class="toast hidden" role="status"></div>
 
-        function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    <script>
+        var INITIAL_TAB = '<?= initialTab ?>';
+        var OPEN_NEW_LEAD = '<?= openNewLead ?>' === 'yes';
+        var state = {
+            settings: null,
+            leads: [],
+            leadsLoaded: false,
+            filter: { stage: '', search: '' },
+            editingId: '',
+            setup: null,
+            templates: [],
+            messageTimer: null
+        };
+
+        // ---------- helpers ----------
+
+        function escapeHtml(value) {
+            return String(value === undefined || value === null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function el(id) {
+            return document.getElementById(id);
+        }
+
+        function currency() {
+            var s = state.settings;
+            return s ? { symbol: s.currencySymbol, decimals: s.currencyDecimals } : { symbol: '$', decimals: 2 };
+        }
+
+        function money(amount) {
+            var info = currency();
+            var value = Number(amount) || 0;
+            var parts = Math.abs(value).toFixed(info.decimals).split('.');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            return (value < 0 ? '-' : '') + info.symbol + parts.join('.');
+        }
+
+        function showMessage(text, type) {
+            var box = el('status-message');
+            box.textContent = text;
+            box.className = 'toast ' + (type || 'info');
+            clearTimeout(state.messageTimer);
+            state.messageTimer = setTimeout(function () {
+                box.className = 'toast hidden';
+            }, type === 'error' ? 10000 : 5000);
+        }
+
+        function setBusy(id, busy) {
+            if (el(id)) el(id).disabled = busy;
+        }
+
+        function failureHandler(buttonId) {
+            return function (error) {
+                if (buttonId) setBusy(buttonId, false);
+                showMessage(error && error.message ? error.message : String(error), 'error');
+            };
+        }
+
+        function optionsHtml(values, selected) {
+            return values.map(function (value) {
+                return '<option value="' + escapeHtml(value) + '"' + (value === selected ? ' selected' : '') + '>' + escapeHtml(value) + '</option>';
+            }).join('');
+        }
+
+        // ---------- tabs ----------
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(function (tab) {
+                var active = tab.getAttribute('data-tab') === tabName;
+                tab.classList.toggle('active', active);
+                tab.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            document.querySelectorAll('.tab-content').forEach(function (content) {
+                content.classList.toggle('active', content.id === tabName + '-tab');
+            });
+        }
 
         function switchTab(tabName) {
-            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-            event.target.classList.add('active');
-            document.getElementById(tabName + '-tab').classList.add('active');
-
-            if (tabName === 'dashboard') {
-                refreshDashboard();
-            } else if (tabName === 'leads') {
-                loadLeads();
-            } else if (tabName === 'pipeline') {
-                loadPipelineView();
-            } else if (tabName === 'email') {
-                loadEmailTemplates();
-            } else if (tabName === 'settings') {
-                loadSettings();
-            }
+            showTab(tabName);
+            if (!state.settings) return;
+            if (tabName === 'dashboard') refreshDashboard();
+            else if (tabName === 'leads') loadLeads();
+            else if (tabName === 'pipeline') loadPipelineView();
+            else if (tabName === 'email') loadEmailTemplates();
+            else if (tabName === 'settings') loadSettings();
         }
+
+        // ---------- dashboard ----------
 
         function refreshDashboard() {
             google.script.run
-                .withSuccessHandler((result) => {
-                    if (result.success) {
-                        displayDashboardStats(result.analytics);
-                    }
+                .withSuccessHandler(function (result) {
+                    displayDashboardStats(result.analytics);
                 })
-                .withFailureHandler(onError)
+                .withFailureHandler(failureHandler(null))
                 .generatePipelineAnalytics();
-
-            loadRecentActivities();
-        }
-
-        function loadRecentActivities() {
             google.script.run
-                .withSuccessHandler((result) => {
-                    if (result.success) {
-                        displayRecentActivities(result.leads.slice(0, 5));
-                    }
+                .withSuccessHandler(function (result) {
+                    displayRecentActivities(result.activities);
                 })
-                .withFailureHandler(onError)
-                .getLeads({});
+                .withFailureHandler(failureHandler(null))
+                .getRecentActivities(10);
         }
 
         function displayDashboardStats(analytics) {
-            document.getElementById('total-leads').textContent = analytics.totalLeads;
-            document.getElementById('pipeline-value').textContent = '$' + analytics.totalPipelineValue.toLocaleString();
-            document.getElementById('conversion-rate').textContent = analytics.conversionRates.overall || '0%';
-            document.getElementById('avg-deal-size').textContent = '$' + Math.round(analytics.averageDealSize).toLocaleString();
+            el('open-leads').textContent = analytics.openLeads;
+            el('pipeline-value').textContent = money(analytics.pipelineValue);
+            el('weighted-value').textContent = money(analytics.weightedPipelineValue);
+            el('win-rate').textContent = analytics.winRate === null ? '–' : analytics.winRate + '%';
+            el('avg-deal-size').textContent = money(analytics.averageDealSize);
+            el('sales-cycle').textContent = analytics.averageSalesCycleDays === null ? '–' : String(analytics.averageSalesCycleDays);
+            el('stage-breakdown').innerHTML = analytics.totalLeads ? analytics.stages.map(function (stage) {
+                return '<div class="line"><span>' + escapeHtml(stage.name) + ' (' + stage.count + ')</span><span>' + escapeHtml(money(stage.value)) + '</span></div>';
+            }).join('') : '<div class="empty">No leads yet. Add one in the Leads tab.</div>';
+            el('source-breakdown').innerHTML = analytics.sources.length ? analytics.sources.map(function (source) {
+                return '<div class="line"><span>' + escapeHtml(source.name) + '</span><span>' + source.count + ' lead' + (source.count === 1 ? '' : 's') + (source.won ? ', ' + source.won + ' won' : '') + '</span></div>';
+            }).join('') : '<div class="empty">No leads yet.</div>';
+            el('owner-breakdown').innerHTML = analytics.owners.length ? analytics.owners.map(function (owner) {
+                return '<div class="line"><span>' + escapeHtml(owner.name) + '</span><span>' + owner.open + ' open, ' + owner.won + ' won (' + escapeHtml(money(owner.wonValue)) + ')</span></div>';
+            }).join('') : '<div class="empty">No leads yet.</div>';
         }
 
-        function displayRecentActivities(leads) {
-            const activitiesList = document.getElementById('activities-list');
-            activitiesList.innerHTML = '';
-
-            if (leads.length === 0) {
-                activitiesList.innerHTML = '<div class="loading">No recent activities</div>';
+        function displayRecentActivities(activities) {
+            var list = el('activities-list');
+            if (!activities.length) {
+                list.innerHTML = '<div class="empty">No activity yet.</div>';
                 return;
             }
-
-            leads.forEach(lead => {
-                const activityItem = document.createElement('div');
-                activityItem.className = 'activity-item';
-                activityItem.innerHTML = `
-                    <div class="activity-type">Lead Activity</div>
-                    <div class="activity-description">${escapeHtml(lead.firstName)} ${escapeHtml(lead.lastName)} - ${escapeHtml(lead.stage)}</div>
-                    <div class="activity-meta">${escapeHtml(lead.company)} | Last updated: ${new Date(lead.lastActivity).toLocaleDateString()}</div>`;
-                activitiesList.appendChild(activityItem);
-            });
+            list.innerHTML = activities.map(activityHtml).join('');
         }
 
-        function loadLeads() {
+        function activityHtml(activity) {
+            return '<div class="activity-item">' +
+                '<div class="activity-type">' + escapeHtml(activity.type + (activity.leadName ? ' · ' + activity.leadName : '')) + '</div>' +
+                '<div class="activity-description">' + escapeHtml(activity.description) + '</div>' +
+                '<div class="activity-meta">' + escapeHtml(activity.timestamp + (activity.user ? ' · ' + activity.user : '')) + '</div>' +
+                '</div>';
+        }
+
+        // ---------- leads ----------
+
+        function loadLeads(callback) {
             google.script.run
-                .withSuccessHandler((result) => {
-                    if (result.success) {
-                        currentLeads = result.leads;
-                        displayLeads(result.leads);
-                    } else {
-                        showMessage('Failed to load leads: ' + result.error, 'error');
-                    }
+                .withSuccessHandler(function (result) {
+                    state.leads = result.leads;
+                    state.leadsLoaded = true;
+                    renderStageChips();
+                    displayLeads();
+                    if (callback) callback();
                 })
-                .withFailureHandler(onError)
-                .getLeads(currentFilter);
+                .withFailureHandler(failureHandler(null))
+                .getLeads({});
         }
 
-        function displayLeads(leads) {
-            const leadsList = document.getElementById('leads-list');
-            leadsList.innerHTML = '';
+        function renderStageChips() {
+            var stages = state.settings ? state.settings.allStages : [];
+            var chips = [''].concat(stages);
+            el('stage-chips').innerHTML = chips.map(function (stage) {
+                var count = stage ? state.leads.filter(function (lead) { return lead.stage.toLowerCase() === stage.toLowerCase(); }).length : state.leads.length;
+                return '<button type="button" class="chip' + (stage === state.filter.stage ? ' active' : '') + '" data-stage="' + escapeHtml(stage) + '">' + escapeHtml((stage || 'All') + ' ' + count) + '</button>';
+            }).join('');
+        }
 
-            if (leads.length === 0) {
-                leadsList.innerHTML = '<div class="loading">No leads found</div>';
+        function filteredLeads() {
+            var search = state.filter.search.toLowerCase();
+            var stage = state.filter.stage.toLowerCase();
+            return state.leads.filter(function (lead) {
+                var text = [lead.firstName, lead.lastName, lead.email, lead.company, lead.phone, lead.tags].join(' ').toLowerCase();
+                return (!search || text.indexOf(search) >= 0) && (!stage || lead.stage.toLowerCase() === stage);
+            });
+        }
+
+        function displayLeads() {
+            var leads = filteredLeads();
+            var list = el('leads-list');
+            if (!leads.length) {
+                list.innerHTML = '<div class="empty">' + (state.leads.length ? 'No leads match the search or stage.' : 'No leads yet. Click "+ Add lead", or type leads into the Leads sheet.') + '</div>';
                 return;
             }
+            list.innerHTML = leads.map(function (lead) {
+                var index = state.leads.indexOf(lead);
+                var closed = lead.stage === 'Closed Won' ? ' badge-success' : lead.stage === 'Closed Lost' ? ' badge-muted' : '';
+                return '<div class="lead-card" data-index="' + index + '">' +
+                    '<div class="lead-top"><div class="lead-name">' + escapeHtml(lead.fullName) + '</div><div class="lead-value">' + escapeHtml(money(lead.value)) + '</div></div>' +
+                    '<div class="lead-meta">' + escapeHtml([lead.company, lead.jobTitle].filter(Boolean).join(' · ') || lead.email) + '</div>' +
+                    '<div class="lead-meta"><span class="badge' + closed + '">' + escapeHtml(lead.stage) + '</span> ' + escapeHtml((lead.source ? lead.source + ' · ' : '') + lead.effectiveProbability + '%') + '</div>' +
+                    '</div>';
+            }).join('');
+        }
 
-            leads.forEach(lead => {
-                const leadCard = document.createElement('div');
-                leadCard.className = 'lead-card';
-                leadCard.onclick = () => selectLead(lead);
-                leadCard.innerHTML = `
-                    <div class="lead-name">${escapeHtml(lead.firstName)} ${escapeHtml(lead.lastName)}</div>
-                    <div class="lead-company">${escapeHtml(lead.company)} ${lead.jobTitle ? '• ' + escapeHtml(lead.jobTitle) : ''}</div>
-                    <div class="lead-details">
-                        <span>${escapeHtml(lead.stage)}</span> |
-                        <span>${escapeHtml(lead.leadSource)}</span> |
-                        <span class="lead-value">$${parseFloat(lead.value || 0).toLocaleString()}</span>
-                    </div>`;
-                leadsList.appendChild(leadCard);
+        function onLeadListClick(event) {
+            var card = event.target.closest('.lead-card');
+            if (!card) return;
+            var lead = state.leads[Number(card.getAttribute('data-index'))];
+            if (lead) openLeadEditor(lead);
+        }
+
+        function onChipClick(event) {
+            var chip = event.target.closest('.chip');
+            if (!chip) return;
+            state.filter.stage = chip.getAttribute('data-stage');
+            renderStageChips();
+            displayLeads();
+        }
+
+        function fillLeadSelects(source, stage) {
+            var settings = state.settings;
+            var sources = settings.sources.slice();
+            if (source && sources.indexOf(source) < 0) sources.push(source);
+            el('lead-source').innerHTML = '<option value="">(none)</option>' + optionsHtml(sources, source);
+            var stages = settings.allStages.slice();
+            if (stage && stages.indexOf(stage) < 0) stages.push(stage);
+            el('lead-stage').innerHTML = optionsHtml(stages, stage || settings.stages[0]);
+            updateProbabilityHint();
+        }
+
+        function updateProbabilityHint() {
+            var settings = state.settings;
+            var stage = el('lead-stage').value;
+            var index = settings.stages.indexOf(stage);
+            var fallback = stage === 'Closed Won' ? 100 : stage === 'Closed Lost' ? 0 : index >= 0 ? settings.stageProbabilities[index] : 0;
+            el('lead-probability').placeholder = 'Default ' + fallback;
+        }
+
+        function openLeadForm() {
+            if (!state.settings) return;
+            state.editingId = '';
+            el('lead-form-title').textContent = 'New lead';
+            ['lead-first-name', 'lead-last-name', 'lead-email', 'lead-phone', 'lead-company', 'lead-job-title', 'lead-value', 'lead-probability', 'lead-close-date', 'lead-tags', 'lead-owner', 'lead-notes'].forEach(function (id) {
+                el(id).value = '';
+            });
+            fillLeadSelects('', '');
+            el('lead-extra').classList.add('hidden');
+            el('lead-form').classList.remove('hidden');
+            el('lead-first-name').focus();
+        }
+
+        function openLeadEditor(lead) {
+            state.editingId = lead.id;
+            el('lead-form-title').textContent = lead.fullName + ' (' + lead.id + ')';
+            el('lead-first-name').value = lead.firstName;
+            el('lead-last-name').value = lead.lastName;
+            el('lead-email').value = lead.email;
+            el('lead-phone').value = lead.phone;
+            el('lead-company').value = lead.company;
+            el('lead-job-title').value = lead.jobTitle;
+            el('lead-value').value = lead.value || '';
+            el('lead-probability').value = lead.probability === null ? '' : lead.probability;
+            el('lead-close-date').value = lead.expectedCloseDate;
+            el('lead-tags').value = lead.tags;
+            el('lead-owner').value = lead.owner;
+            el('lead-notes').value = lead.notes;
+            fillLeadSelects(lead.source, lead.stage);
+            el('lead-email-subject').value = '';
+            el('lead-email-body').value = '';
+            el('lead-extra').classList.remove('hidden');
+            el('lead-form').classList.remove('hidden');
+            el('lead-form').scrollIntoView({ block: 'start' });
+            loadLeadActivities(lead.id);
+            ensureEmailSetup(function () {
+                var templates = state.templates;
+                el('lead-template').innerHTML = templates.length ? templates.map(function (template, index) {
+                    return '<option value="' + index + '"' + (template.stage === lead.stage ? ' selected' : '') + '>' + escapeHtml(template.stage + ': ' + template.name) + '</option>';
+                }).join('') : '<option value="">No templates yet</option>';
+                el('lead-preview-btn').disabled = !templates.length;
             });
         }
 
-        function selectLead(lead) {
-            document.querySelectorAll('.lead-card').forEach(card => card.classList.remove('selected'));
-            event.target.closest('.lead-card').classList.add('selected');
-            
-            showMessage(`Selected: ${lead.firstName} ${lead.lastName}`, 'success');
+        function hideLeadForm() {
+            state.editingId = '';
+            el('lead-form').classList.add('hidden');
         }
 
-        function filterLeads() {
-            const searchTerm = document.getElementById('lead-search').value.toLowerCase();
-            currentFilter.search = searchTerm;
-            
-            const filteredLeads = currentLeads.filter(lead => {
-                const searchText = `${lead.firstName} ${lead.lastName} ${lead.email} ${lead.company}`.toLowerCase();
-                const matchesSearch = !searchTerm || searchText.includes(searchTerm);
-                const matchesStage = !currentFilter.stage || lead.stage === currentFilter.stage;
-                return matchesSearch && matchesStage;
-            });
-            
-            displayLeads(filteredLeads);
+        function loadLeadActivities(leadId) {
+            el('lead-activities').innerHTML = '<div class="loading">Loading history...</div>';
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    if (state.editingId !== leadId) return;
+                    el('lead-activities').innerHTML = result.activities.length ? result.activities.map(activityHtml).join('') : '<div class="empty">No activity yet.</div>';
+                })
+                .withFailureHandler(failureHandler(null))
+                .getLeadActivities(leadId);
         }
 
-        function filterByStage(stage) {
-            currentFilter.stage = stage;
-            
-            document.querySelectorAll('.stage-chip').forEach(chip => chip.classList.remove('active'));
-            event.target.classList.add('active');
-            
-            filterLeads();
-        }
-
-        function showAddLeadForm() {
-            document.getElementById('add-lead-form').classList.remove('hidden');
-        }
-
-        function hideAddLeadForm() {
-            document.getElementById('add-lead-form').classList.add('hidden');
-            clearAddLeadForm();
-        }
-
-        function clearAddLeadForm() {
-            document.getElementById('new-first-name').value = '';
-            document.getElementById('new-last-name').value = '';
-            document.getElementById('new-email').value = '';
-            document.getElementById('new-phone').value = '';
-            document.getElementById('new-company').value = '';
-            document.getElementById('new-job-title').value = '';
-            document.getElementById('new-lead-source').value = '';
-            document.getElementById('new-stage').value = 'New';
-            document.getElementById('new-value').value = '';
-            document.getElementById('new-probability').value = '';
-            document.getElementById('new-notes').value = '';
+        function leadFromForm() {
+            return {
+                firstName: el('lead-first-name').value,
+                lastName: el('lead-last-name').value,
+                email: el('lead-email').value,
+                phone: el('lead-phone').value,
+                company: el('lead-company').value,
+                jobTitle: el('lead-job-title').value,
+                source: el('lead-source').value,
+                stage: el('lead-stage').value,
+                value: el('lead-value').value,
+                probability: el('lead-probability').value,
+                expectedCloseDate: el('lead-close-date').value,
+                tags: el('lead-tags').value,
+                owner: el('lead-owner').value,
+                notes: el('lead-notes').value
+            };
         }
 
         function saveLead() {
-            const leadData = {
-                firstName: document.getElementById('new-first-name').value.trim(),
-                lastName: document.getElementById('new-last-name').value.trim(),
-                email: document.getElementById('new-email').value.trim(),
-                phone: document.getElementById('new-phone').value.trim(),
-                company: document.getElementById('new-company').value.trim(),
-                jobTitle: document.getElementById('new-job-title').value.trim(),
-                leadSource: document.getElementById('new-lead-source').value,
-                stage: document.getElementById('new-stage').value,
-                value: parseFloat(document.getElementById('new-value').value) || 0,
-                probability: parseInt(document.getElementById('new-probability').value) || 0,
-                notes: document.getElementById('new-notes').value.trim()
-            };
-
-            if (!leadData.firstName || !leadData.lastName) {
-                showMessage('First name and last name are required.', 'error');
+            var lead = leadFromForm();
+            if (!lead.firstName.trim() && !lead.lastName.trim()) {
+                showMessage('Enter the lead\'s first or last name.', 'error');
+                el('lead-first-name').focus();
                 return;
             }
-
-            google.script.run
-                .withSuccessHandler((result) => {
-                    if (result.success) {
-                        showMessage(result.message, 'success');
-                        hideAddLeadForm();
-                        loadLeads();
-                    } else {
-                        showMessage('Failed to save lead: ' + result.error, 'error');
-                    }
+            setBusy('lead-save-btn', true);
+            var runner = google.script.run
+                .withSuccessHandler(function (result) {
+                    setBusy('lead-save-btn', false);
+                    showMessage(result.message, 'success');
+                    if (!state.editingId) hideLeadForm();
+                    loadLeads(function () {
+                        if (state.editingId) {
+                            var updated = state.leads.filter(function (candidate) { return candidate.id === result.lead.id; })[0];
+                            if (updated) openLeadEditor(updated);
+                        }
+                    });
                 })
-                .withFailureHandler(onError)
-                .addLead(leadData);
+                .withFailureHandler(failureHandler('lead-save-btn'));
+            if (state.editingId) runner.updateLead(state.editingId, lead);
+            else runner.addLead(lead);
         }
+
+        function previewLeadEmail() {
+            var template = state.templates[Number(el('lead-template').value)];
+            if (!template || !state.editingId) return;
+            setBusy('lead-preview-btn', true);
+            google.script.run
+                .withSuccessHandler(function (email) {
+                    setBusy('lead-preview-btn', false);
+                    el('lead-email-subject').value = email.subject;
+                    el('lead-email-body').value = email.body;
+                })
+                .withFailureHandler(failureHandler('lead-preview-btn'))
+                .previewLeadEmail(state.editingId, template.stage);
+        }
+
+        function sendLeadEmail() {
+            if (!state.editingId) return;
+            var subject = el('lead-email-subject').value;
+            var body = el('lead-email-body').value;
+            if (!subject.trim() || !body.trim()) {
+                showMessage('Write a subject and a message, or click "Use template".', 'error');
+                return;
+            }
+            var leadId = state.editingId;
+            setBusy('lead-send-btn', true);
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    setBusy('lead-send-btn', false);
+                    showMessage(result.message, 'success');
+                    el('lead-email-subject').value = '';
+                    el('lead-email-body').value = '';
+                    loadLeadActivities(leadId);
+                })
+                .withFailureHandler(failureHandler('lead-send-btn'))
+                .sendLeadEmail(leadId, subject, body);
+        }
+
+        // ---------- pipeline ----------
 
         function loadPipelineView() {
             google.script.run
-                .withSuccessHandler((result) => {
-                    if (result.success) {
-                        displayPipelineStages(result.analytics);
-                    } else {
-                        showMessage('Failed to load pipeline: ' + result.error, 'error');
-                    }
+                .withSuccessHandler(function (result) {
+                    state.leads = result.leads;
+                    state.leadsLoaded = true;
+                    displayPipelineStages();
                 })
-                .withFailureHandler(onError)
-                .generatePipelineAnalytics();
+                .withFailureHandler(failureHandler(null))
+                .getLeads({});
         }
 
-        function displayPipelineStages(analytics) {
-            const pipelineStages = document.getElementById('pipeline-stages');
-            pipelineStages.innerHTML = '';
-
-            const stages = ['New', 'Qualified', 'Proposal', 'Negotiation', 'Closed Won', 'Closed Lost'];
-            
-            stages.forEach(stage => {
-                const count = analytics.stageDistribution[stage] || 0;
-                const stageDiv = document.createElement('div');
-                stageDiv.className = 'pipeline-stage';
-                stageDiv.innerHTML = `
-                    <div class="stage-header">
-                        <div class="stage-name">${stage}</div>
-                        <div class="stage-count">${escapeHtml(count)}</div>
-                    </div>
-                    <div class="stage-value">Click to view leads in this stage</div>`;
-                stageDiv.onclick = () => filterByStageAndSwitch(stage);
-                pipelineStages.appendChild(stageDiv);
+        function displayPipelineStages() {
+            var settings = state.settings;
+            if (!settings) return;
+            var stages = settings.allStages.slice();
+            state.leads.forEach(function (lead) {
+                if (stages.map(function (s) { return s.toLowerCase(); }).indexOf(lead.stage.toLowerCase()) < 0) stages.push(lead.stage);
             });
+            el('pipeline-stages').innerHTML = stages.map(function (stage) {
+                var leads = state.leads.filter(function (lead) { return lead.stage.toLowerCase() === stage.toLowerCase(); });
+                var total = leads.reduce(function (sum, lead) { return sum + (Number(lead.value) || 0); }, 0);
+                return '<div class="stage-block">' +
+                    '<div class="stage-head"><span>' + escapeHtml(stage) + ' <span class="count">' + leads.length + '</span></span><span>' + escapeHtml(money(total)) + '</span></div>' +
+                    (leads.length ? leads.map(function (lead) {
+                        return '<div class="stage-lead"><span class="who">' + escapeHtml(lead.fullName + (lead.company ? ' · ' + lead.company : '')) + '<br><span class="lead-meta">' + escapeHtml(money(lead.value)) + '</span></span>' +
+                            '<select data-lead-id="' + escapeHtml(lead.id) + '" aria-label="Stage">' + optionsHtml(stages, stage) + '</select></div>';
+                    }).join('') : '<div class="empty" style="padding: 6px;">No leads</div>') +
+                    '</div>';
+            }).join('');
         }
 
-        function filterByStageAndSwitch(stage) {
-            currentFilter.stage = stage;
-            switchTab('leads');
-            document.querySelector(`[data-stage="${stage}"]`).classList.add('active');
-            document.querySelector('[data-stage=""]').classList.remove('active');
-            loadLeads();
-        }
-
-        let automationStatus = { authorized: false };
-
-        function loadEmailTemplates() {
+        function onPipelineChange(event) {
+            var select = event.target.closest('select[data-lead-id]');
+            if (!select) return;
+            select.disabled = true;
             google.script.run
-                .withSuccessHandler((settings) => {
-                    leadFlowSettings = settings;
-                    displayEmailTemplates();
-                    loadAutomationStatus();
+                .withSuccessHandler(function (result) {
+                    showMessage(result.message, 'success');
+                    loadPipelineView();
                 })
-                .withFailureHandler(onError)
-                .getLeadFlowSettings();
+                .withFailureHandler(function (error) {
+                    showMessage(error.message, 'error');
+                    loadPipelineView();
+                })
+                .updateLeadStage(select.getAttribute('data-lead-id'), select.value);
         }
 
-        function loadAutomationStatus() {
+        // ---------- emails ----------
+
+        function ensureEmailSetup(callback) {
+            if (state.setup) {
+                callback();
+                return;
+            }
+            loadEmailTemplates(callback);
+        }
+
+        function loadEmailTemplates(callback) {
             google.script.run
-                .withSuccessHandler((status) => {
-                    automationStatus = status || { authorized: false };
+                .withSuccessHandler(function (setup) {
+                    state.setup = setup;
+                    state.templates = setup.templates;
                     updateEmailAutomationStatus();
+                    displayEmailTemplates();
+                    var stageSelect = el('template-stage');
+                    var selected = stageSelect.value;
+                    stageSelect.innerHTML = optionsHtml(setup.stages, selected || setup.stages[0]);
+                    var q = setup.queue;
+                    el('queue-summary').textContent = q.scheduled + ' scheduled' + (q.due ? ' (' + q.due + ' due now)' : '') + ', ' + q.sent + ' sent, ' + q.failed + ' failed.' +
+                        (q.nextSendAfter ? ' Next: ' + q.nextSendAfter + '.' : '') + ' Emails left today: ' + setup.quota + '.';
+                    if (callback) callback();
                 })
-                .withFailureHandler(onError)
-                .getAutomationStatus();
+                .withFailureHandler(failureHandler(null))
+                .getEmailSetup();
         }
 
         function updateEmailAutomationStatus() {
-            const statusDiv = document.getElementById('email-automation-status');
-            const toggleText = document.getElementById('automation-toggle-text');
-            const details = document.getElementById('automation-details');
-            const authorized = !!automationStatus.authorized;
-
-            if (authorized) {
-                statusDiv.className = 'automation-status enabled';
-                statusDiv.innerHTML = '<strong>Email Automation: Enabled</strong><br><span>Authorized by ' +
-                    escapeHtml(automationStatus.enabledBy || 'this account') + '</span>';
-                if (toggleText) toggleText.textContent = 'Disable Automation';
+            var automation = state.setup.automation;
+            var box = el('automation-status');
+            var details = el('automation-details');
+            if (automation.enabled) {
+                box.className = 'status-box on';
+                box.textContent = 'On: due emails are sent every ' + automation.checkInterval + ' hour' + (automation.checkInterval === 1 ? '' : 's') +
+                    (automation.owner ? ' from ' + automation.owner : '') + '.' + (automation.runsForYou ? '' : ' (The schedule runs under that account.)');
+                el('automation-btn').textContent = 'Turn off';
             } else {
-                statusDiv.className = 'automation-status disabled';
-                statusDiv.innerHTML = '<strong>Email Automation: Disabled</strong><br><span>No message is sent automatically until you enable it here</span>';
-                if (toggleText) toggleText.textContent = 'Enable Automation';
+                box.className = 'status-box off';
+                box.textContent = automation.queueEmails
+                    ? 'Off: emails are queued when leads change stage, but none is sent automatically.'
+                    : 'Off: no email is sent automatically and none is queued when leads change stage.';
+                el('automation-btn').textContent = 'Turn on';
             }
-
-            if (details) {
-                if (authorized) {
-                    const queue = automationStatus.queue || {};
-                    details.innerHTML =
-                        'Approved recipients: <strong>' + escapeHtml(automationStatus.approvedCount) + '</strong> &middot; ' +
-                        'Cap: <strong>' + escapeHtml(automationStatus.maxPerRun) + '</strong> per run<br>' +
-                        'Queue — scheduled: ' + escapeHtml(queue.Scheduled || 0) +
-                        ', sent: ' + escapeHtml(queue.Sent || 0) +
-                        ', held: ' + escapeHtml(queue.Held || 0) +
-                        ', failed: ' + escapeHtml(queue.Failed || 0) +
-                        ' (kept up to ' + escapeHtml(automationStatus.queueLimit) + ' entries)';
-                } else {
-                    details.textContent = '';
-                }
+            if (automation.authorized) {
+                details.textContent = 'Approved addresses: ' + automation.approvedCount + '. Cap: ' + automation.maxPerRun + ' emails per run (limit ' + automation.hardCapPerRun + ').';
+                el('automation-max-per-run').value = String(automation.maxPerRun);
+            } else {
+                details.textContent = '';
             }
-        }
-
-        function approveCurrentRecipients() {
-            if (!automationStatus.authorized) {
-                showMessage('Enable automation first — there is nothing to approve recipients for.', 'error');
-                return;
-            }
-            if (!confirm('Approve every valid lead email address currently in the sheet for automated sending?')) {
-                return;
-            }
-
-            google.script.run
-                .withSuccessHandler((result) => {
-                    if (result.success) {
-                        showMessage(result.message, 'success');
-                        loadAutomationStatus();
-                    } else {
-                        showMessage(result.error, 'error');
-                    }
-                })
-                .withFailureHandler(onError)
-                .refreshApprovedRecipients(true);
+            el('approve-btn').disabled = !automation.authorized;
+            el('check-interval').value = String(automation.checkInterval);
         }
 
         function displayEmailTemplates() {
-            const templatesList = document.getElementById('email-templates-list');
-            const templates = leadFlowSettings.stageEmails || {};
-            
-            if (Object.keys(templates).length === 0) {
-                templatesList.innerHTML = '<div class="form-label">Saved Templates</div><div class="loading">No templates saved</div>';
+            var list = el('email-templates-list');
+            if (!state.templates.length) {
+                list.innerHTML = '<div class="empty">No templates yet. Write one above.</div>';
                 return;
             }
+            list.innerHTML = state.templates.map(function (template, index) {
+                return '<div class="template">' +
+                    '<div class="template-name">' + escapeHtml(template.stage + ' · ' + template.name) + '</div>' +
+                    '<div class="template-subject">' + escapeHtml(template.subject) + '</div>' +
+                    '<div class="template-subject">Sent ' + (template.delayHours ? template.delayHours + ' hour' + (template.delayHours === 1 ? '' : 's') + ' after' : 'on the next check after') + ' a lead enters ' + escapeHtml(template.stage) + '</div>' +
+                    '<div class="btn-row">' +
+                    '<button type="button" class="btn btn-small btn-secondary" onclick="editTemplate(' + index + ')">Edit</button>' +
+                    '<button type="button" class="btn btn-small btn-danger" onclick="deleteTemplate(' + index + ')">Delete</button>' +
+                    '</div></div>';
+            }).join('');
+        }
 
-            let templatesHtml = '<div class="form-label">Saved Templates</div>';
-            Object.keys(templates).forEach(stage => {
-                const template = templates[stage];
-                templatesHtml += `
-                    <div class="email-template">
-                        <div class="template-name">${escapeHtml(stage)} - ${escapeHtml(template.name || 'Template')}</div>
-                        <div class="template-subject">${escapeHtml(template.subject)}</div>
-                        <div class="template-actions">
-                            <button class="btn btn-small btn-secondary" data-stage="${escapeHtml(stage)}" onclick="editTemplate(this.dataset.stage)">Edit</button>
-                            <button class="btn btn-small btn-danger" data-stage="${escapeHtml(stage)}" onclick="deleteTemplate(this.dataset.stage)">Delete</button>
-                        </div>
-                    </div>`;
-            });
-            
-            templatesList.innerHTML = templatesHtml;
+        function editTemplate(index) {
+            var template = state.templates[index];
+            if (!template) return;
+            el('template-stage').value = template.stage;
+            el('template-name').value = template.name;
+            el('template-subject').value = template.subject;
+            el('template-body').value = template.body;
+            el('template-delay').value = template.delayHours;
+            el('template-editor-title').textContent = 'Edit template: ' + template.stage;
+            el('template-editor').scrollIntoView({ block: 'start' });
+        }
+
+        function deleteTemplate(index) {
+            var template = state.templates[index];
+            if (!template) return;
+            if (!confirm('Delete the "' + template.stage + '" email template? Emails already queued stay in the Email Queue sheet.')) return;
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    showMessage(result.message, 'success');
+                    loadEmailTemplates();
+                })
+                .withFailureHandler(failureHandler(null))
+                .deleteEmailTemplate(template.stage);
         }
 
         function saveEmailTemplate() {
-            const templateData = {
-                name: document.getElementById('template-name').value.trim(),
-                subject: document.getElementById('template-subject').value.trim(),
-                body: document.getElementById('template-body').value.trim(),
-                stage: document.getElementById('template-stage').value,
-                delayHours: parseInt(document.getElementById('template-delay').value) || 24
+            var template = {
+                stage: el('template-stage').value,
+                name: el('template-name').value,
+                subject: el('template-subject').value,
+                body: el('template-body').value,
+                delayHours: el('template-delay').value
             };
-
-            if (!templateData.name || !templateData.subject || !templateData.body) {
-                showMessage('Please fill in all template fields.', 'error');
+            if (!template.subject.trim() || !template.body.trim()) {
+                showMessage('Enter a subject and a message.', 'error');
                 return;
             }
-
-            leadFlowSettings.stageEmails = leadFlowSettings.stageEmails || {};
-            leadFlowSettings.stageEmails[templateData.stage] = templateData;
-
+            setBusy('template-save-btn', true);
             google.script.run
-                .withSuccessHandler((result) => {
-                    if (result.success) {
-                        showMessage('Email template saved successfully', 'success');
-                        clearTemplateForm();
-                        displayEmailTemplates();
-                    } else {
-                        showMessage('Failed to save template: ' + result.error, 'error');
-                    }
+                .withSuccessHandler(function (result) {
+                    setBusy('template-save-btn', false);
+                    showMessage(result.message, 'success');
+                    clearTemplateForm();
+                    loadEmailTemplates();
                 })
-                .withFailureHandler(onError)
-                .saveLeadFlowSettings(leadFlowSettings);
-        }
-
-        function editTemplate(stage) {
-            const template = (leadFlowSettings.stageEmails || {})[stage];
-            if (!template) {
-                showMessage('Template not found for stage: ' + stage, 'error');
-                return;
-            }
-            document.getElementById('template-name').value = template.name || '';
-            document.getElementById('template-subject').value = template.subject || '';
-            document.getElementById('template-body').value = template.body || '';
-            document.getElementById('template-stage').value = template.stage || stage;
-            document.getElementById('template-delay').value = template.delayHours || 24;
-            showMessage('Template loaded into the form. Save to apply changes.', 'success');
-        }
-
-        function deleteTemplate(stage) {
-            if (!leadFlowSettings.stageEmails || !leadFlowSettings.stageEmails[stage]) {
-                showMessage('Template not found for stage: ' + stage, 'error');
-                return;
-            }
-
-            delete leadFlowSettings.stageEmails[stage];
-
-            google.script.run
-                .withSuccessHandler((result) => {
-                    if (result.success) {
-                        showMessage('Template deleted', 'success');
-                        displayEmailTemplates();
-                    } else {
-                        showMessage('Failed to delete template: ' + result.error, 'error');
-                    }
-                })
-                .withFailureHandler(onError)
-                .saveLeadFlowSettings(leadFlowSettings);
+                .withFailureHandler(failureHandler('template-save-btn'))
+                .saveEmailTemplate(template);
         }
 
         function clearTemplateForm() {
-            document.getElementById('template-name').value = '';
-            document.getElementById('template-subject').value = '';
-            document.getElementById('template-body').value = '';
-            document.getElementById('template-delay').value = '24';
+            el('template-name').value = '';
+            el('template-subject').value = '';
+            el('template-body').value = '';
+            el('template-delay').value = '24';
+            el('template-editor-title').textContent = 'New template';
         }
 
         function toggleEmailAutomation() {
-            const enabling = !automationStatus.authorized;
-            const maxPerRun = Math.min(Math.max(parseInt(document.getElementById('automation-max-per-run')?.value) || 25, 1), 50);
-
-            if (enabling && !confirm(
-                'Enable automated email sending?\n\n' +
-                'LeadFlow will send follow-up emails from your Google account every hour, ' +
-                'without asking again, to at most ' + maxPerRun + ' recipients per run.\n\n' +
-                'Only the lead addresses currently in the sheet are approved. Messages queued ' +
-                'for any other address will be held until you approve them.')) {
+            if (!state.setup) return;
+            var enabling = !state.setup.automation.enabled;
+            var maxPerRun = Math.min(Math.max(parseInt(el('automation-max-per-run').value, 10) || 25, 1), 50);
+            if (enabling && !confirm('Enable automated email sending?\n\n' +
+                'LeadFlow will send follow-up emails from your Google account on a schedule, without asking again, ' +
+                'to at most ' + maxPerRun + ' recipients per run.\n\n' +
+                'Only the lead addresses currently in the sheet are approved. Messages queued for any other address are held until you approve them.')) {
                 return;
             }
-
-            const config = {
+            var config = {
                 enabled: enabling,
                 confirmAutomatedSending: enabling,
                 maxPerRun: maxPerRun,
-                checkInterval: parseInt(document.getElementById('email-check-interval')?.value) || 1,
-                stageEmails: leadFlowSettings.stageEmails || {}
+                checkInterval: Number(el('check-interval').value)
             };
-
+            setBusy('automation-btn', true);
             google.script.run
-                .withSuccessHandler((result) => {
-                    if (result.success) {
-                        showMessage(result.message, 'success');
-                        leadFlowSettings.autoEmailEnabled = config.enabled;
-                        loadAutomationStatus();
-                    } else {
-                        showMessage('Failed to toggle automation: ' + result.error, 'error');
-                    }
+                .withSuccessHandler(function (result) {
+                    setBusy('automation-btn', false);
+                    showMessage(result.message, 'success');
+                    state.setup.automation = result.automation;
+                    state.settings.autoEmailEnabled = result.automation.enabled;
+                    state.settings.queueEmails = result.automation.queueEmails;
+                    el('settings-queue-emails').checked = !!result.automation.queueEmails;
+                    el('settings-queue-emails').disabled = !!result.automation.enabled;
+                    updateEmailAutomationStatus();
                 })
-                .withFailureHandler(onError)
+                .withFailureHandler(failureHandler('automation-btn'))
                 .setupAutomatedFollowUps(config);
         }
 
-        function generateAnalytics() {
+        function approveCurrentRecipients() {
+            if (!state.setup || !state.setup.automation.authorized) {
+                showMessage('Turn on automatic follow-ups first: there is nothing to approve addresses for.', 'error');
+                return;
+            }
+            if (!confirm('Approve every valid lead email address currently in the sheet for automated sending from your account?')) return;
+            setBusy('approve-btn', true);
             google.script.run
-                .withSuccessHandler((result) => {
-                    if (result.success) {
-                        displayAnalytics(result.analytics);
-                        document.getElementById('analytics-results').classList.remove('hidden');
-                    } else {
-                        showMessage('Failed to generate analytics: ' + result.error, 'error');
-                    }
+                .withSuccessHandler(function (result) {
+                    setBusy('approve-btn', false);
+                    showMessage(result.message, 'success');
+                    state.setup.automation = result.automation;
+                    updateEmailAutomationStatus();
+                    loadEmailTemplates();
                 })
-                .withFailureHandler(onError)
-                .generatePipelineAnalytics();
+                .withFailureHandler(failureHandler('approve-btn'))
+                .refreshApprovedRecipients(true);
         }
 
-        function displayAnalytics(analytics) {
-            document.getElementById('analytics-total-leads').textContent = analytics.totalLeads;
-            document.getElementById('analytics-pipeline-value').textContent = '$' + analytics.totalPipelineValue.toLocaleString();
-
-            const stageDistribution = document.getElementById('stage-distribution');
-            let stageHtml = '';
-            Object.keys(analytics.stageDistribution).forEach(stage => {
-                const count = analytics.stageDistribution[stage];
-                stageHtml += `<div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                    <span>${escapeHtml(stage)}</span><span><strong>${escapeHtml(count)}</strong></span></div>`;
-            });
-            stageDistribution.innerHTML = stageHtml;
-
-            const sourceDistribution = document.getElementById('source-distribution');
-            let sourceHtml = '';
-            Object.keys(analytics.sourceDistribution).forEach(source => {
-                const count = analytics.sourceDistribution[source];
-                sourceHtml += `<div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                    <span>${escapeHtml(source)}</span><span><strong>${escapeHtml(count)}</strong></span></div>`;
-            });
-            sourceDistribution.innerHTML = sourceHtml;
-
-            const topPerformers = document.getElementById('top-performers');
-            let performerHtml = '';
-            Object.keys(analytics.topPerformers).forEach(performer => {
-                const data = analytics.topPerformers[performer];
-                performerHtml += `<div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                    <span>${escapeHtml(performer)}</span><span><strong>${escapeHtml(data.deals)} deals ($${data.value.toLocaleString()})</strong></span></div>`;
-            });
-            topPerformers.innerHTML = performerHtml || 'No closed deals yet';
+        function sendDueEmailsNow() {
+            setBusy('send-due-btn', true);
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    setBusy('send-due-btn', false);
+                    showMessage('Sent ' + result.sent + ', failed ' + result.failed + ', cancelled ' + result.cancelled + (result.held ? ', held ' + result.held : '') + (result.waiting ? ', waiting for quota ' + result.waiting : '') + '.', result.failed ? 'error' : 'success');
+                    loadEmailTemplates();
+                })
+                .withFailureHandler(failureHandler('send-due-btn'))
+                .sendDueEmailsNow();
         }
+
+        // ---------- settings ----------
 
         function loadSettings() {
             google.script.run
-                .withSuccessHandler((settings) => {
-                    leadFlowSettings = settings;
-                    document.getElementById('default-stages').value = settings.defaultStages.join('\n');
-                    document.getElementById('default-sources').value = settings.defaultSources.join('\n');
-                    document.getElementById('auto-email-enabled').checked = settings.autoEmailEnabled;
-                    document.getElementById('email-check-interval').value = settings.checkInterval;
+                .withSuccessHandler(function (settings) {
+                    applySettings(settings);
+                    el('settings-stages').value = settings.stages.join('\n');
+                    el('settings-sources').value = settings.sources.join('\n');
+                    el('settings-currency').innerHTML = optionsHtml(settings.currencies, settings.currency);
+                    el('settings-sender').value = settings.senderName;
+                    el('settings-queue-emails').checked = !!settings.queueEmails;
+                    el('settings-queue-emails').disabled = !!settings.autoEmailEnabled;
                 })
-                .withFailureHandler(onError)
+                .withFailureHandler(failureHandler(null))
                 .getLeadFlowSettings();
         }
 
-        function saveSettings() {
-            const settings = {
-                ...leadFlowSettings,
-                defaultStages: document.getElementById('default-stages').value.split('\n').filter(s => s.trim()),
-                defaultSources: document.getElementById('default-sources').value.split('\n').filter(s => s.trim()),
-                autoEmailEnabled: document.getElementById('auto-email-enabled').checked,
-                checkInterval: parseInt(document.getElementById('email-check-interval').value) || 1
-            };
+        function applySettings(settings) {
+            state.settings = settings;
+            el('lead-value-label').textContent = 'Deal value (' + settings.currencySymbol.trim() + ')';
+        }
 
+        function saveSettings() {
+            var settings = {
+                stages: el('settings-stages').value,
+                sources: el('settings-sources').value,
+                currency: el('settings-currency').value,
+                senderName: el('settings-sender').value,
+                queueEmails: el('settings-queue-emails').checked
+            };
+            setBusy('settings-save-btn', true);
             google.script.run
-                .withSuccessHandler((result) => {
-                    if (result.success) {
-                        showMessage(result.message, 'success');
-                        leadFlowSettings = settings;
-                    } else {
-                        showMessage('Failed to save settings: ' + result.error, 'error');
-                    }
+                .withSuccessHandler(function (result) {
+                    setBusy('settings-save-btn', false);
+                    showMessage(result.message, 'success');
+                    applySettings(result.settings);
+                    state.setup = null;
                 })
-                .withFailureHandler(onError)
+                .withFailureHandler(failureHandler('settings-save-btn'))
                 .saveLeadFlowSettings(settings);
         }
 
-        function showMessage(message, type) {
-            document.getElementById('status-message').innerHTML = `<div class="${type}">${escapeHtml(message)}</div>`;
-            setTimeout(() => document.getElementById('status-message').innerHTML = '', 5000);
-        }
+        // ---------- start ----------
 
-        function onError(error) {
-            showMessage('Error: ' + error.toString(), 'error');
-        }
-
-        document.addEventListener('DOMContentLoaded', function() {
-            refreshDashboard();
-            loadSettings();
+        document.addEventListener('DOMContentLoaded', function () {
+            el('leads-list').addEventListener('click', onLeadListClick);
+            el('stage-chips').addEventListener('click', onChipClick);
+            el('pipeline-stages').addEventListener('change', onPipelineChange);
+            el('lead-stage').addEventListener('change', updateProbabilityHint);
+            el('lead-search').addEventListener('input', function () {
+                state.filter.search = el('lead-search').value;
+                displayLeads();
+            });
+            var initialTab = ['dashboard', 'leads', 'pipeline', 'email', 'settings'].indexOf(INITIAL_TAB) >= 0 ? INITIAL_TAB : 'dashboard';
+            showTab(initialTab);
+            google.script.run
+                .withSuccessHandler(function (data) {
+                    applySettings(data.settings);
+                    var active = document.querySelector('.tab.active');
+                    switchTab(active ? active.getAttribute('data-tab') : initialTab);
+                    if (OPEN_NEW_LEAD) openLeadForm();
+                })
+                .withFailureHandler(failureHandler(null))
+                .getSidebarData();
         });
     </script>
 </body>
