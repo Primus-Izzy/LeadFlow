@@ -190,7 +190,7 @@
                     </div>
 
                     <div class="input-group">
-                        <select class="form-select" id="new-lead-source">
+                        <select class="form-select" id="new-lead-source" aria-label="Lead source">
                             <option value="">Lead Source</option>
                             <option value="Website">Website</option>
                             <option value="Referral">Referral</option>
@@ -200,7 +200,7 @@
                             <option value="Trade Show">Trade Show</option>
                             <option value="Other">Other</option>
                         </select>
-                        <select class="form-select" id="new-stage">
+                        <select class="form-select" id="new-stage" aria-label="Pipeline stage">
                             <option value="New">New</option>
                             <option value="Qualified">Qualified</option>
                             <option value="Proposal">Proposal</option>
@@ -253,23 +253,23 @@
             </div>
 
             <div class="form-group">
-                <label class="form-label">Email Template Name:</label>
+                <label class="form-label" for="template-name">Email Template Name:</label>
                 <input type="text" class="form-input" id="template-name" placeholder="Welcome Email">
             </div>
 
             <div class="form-group">
-                <label class="form-label">Email Subject:</label>
+                <label class="form-label" for="template-subject">Email Subject:</label>
                 <input type="text" class="form-input" id="template-subject" placeholder="Welcome to {company}!">
                 <div class="help-text">Use {firstName}, {lastName}, {company} for personalization</div>
             </div>
 
             <div class="form-group">
-                <label class="form-label">Email Body:</label>
+                <label class="form-label" for="template-body">Email Body:</label>
                 <textarea class="form-textarea" id="template-body" placeholder="Hi {firstName},&#10;&#10;Thank you for your interest in our services..."></textarea>
             </div>
 
             <div class="form-group">
-                <label class="form-label">Trigger Stage:</label>
+                <label class="form-label" for="template-stage">Trigger Stage:</label>
                 <select class="form-select" id="template-stage">
                     <option value="New">New Lead</option>
                     <option value="Qualified">Qualified</option>
@@ -279,7 +279,7 @@
             </div>
 
             <div class="form-group">
-                <label class="form-label">Delay (hours):</label>
+                <label class="form-label" for="template-delay">Delay (hours):</label>
                 <input type="number" class="form-input" id="template-delay" value="24" min="1" max="168">
             </div>
 
@@ -290,12 +290,35 @@
                 </button>
             </div>
 
+            <div class="warning">
+                <strong>Automated sending sends mail from your account.</strong>
+                Enabling it approves the lead addresses that are in the sheet right now.
+                Messages queued later for any other address are held, not sent, until you approve them.
+                Every send is written to the Activities sheet.
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="automation-max-per-run">Maximum emails per hourly run:</label>
+                <input type="number" class="form-input" id="automation-max-per-run" value="25" min="1" max="50">
+                <div class="help-text">Hard ceiling is 50 per run.</div>
+            </div>
+
             <div class="form-group">
                 <button class="btn btn-primary btn-full" onclick="toggleEmailAutomation()">
                     <i class="material-icons">autorenew</i>
                     <span id="automation-toggle-text">Enable Automation</span>
                 </button>
             </div>
+
+            <div class="form-group">
+                <button class="btn btn-secondary btn-full" onclick="approveCurrentRecipients()">
+                    <i class="material-icons">how_to_reg</i>
+                    Approve Current Lead Addresses
+                </button>
+                <div class="help-text">Re-approves every valid lead address currently in the sheet.</div>
+            </div>
+
+            <div id="automation-details" class="help-text"></div>
 
             <div id="email-templates-list">
                 <div class="form-label">Saved Templates</div>
@@ -344,13 +367,13 @@
         <!-- Settings Tab -->
         <div id="settings-tab" class="tab-content">
             <div class="form-group">
-                <label class="form-label">Default Pipeline Stages:</label>
+                <label class="form-label" for="default-stages">Default Pipeline Stages:</label>
                 <textarea class="form-textarea" id="default-stages" placeholder="New&#10;Qualified&#10;Proposal&#10;Negotiation&#10;Closed Won&#10;Closed Lost"></textarea>
                 <div class="help-text">One stage per line</div>
             </div>
 
             <div class="form-group">
-                <label class="form-label">Default Lead Sources:</label>
+                <label class="form-label" for="default-sources">Default Lead Sources:</label>
                 <textarea class="form-textarea" id="default-sources" placeholder="Website&#10;Referral&#10;Cold Call&#10;Social Media&#10;Email Campaign"></textarea>
                 <div class="help-text">One source per line</div>
             </div>
@@ -358,12 +381,13 @@
             <div class="form-group">
                 <label style="display: flex; align-items: center; gap: 8px;">
                     <input type="checkbox" id="auto-email-enabled">
-                    Enable automated email follow-ups
+                    Queue follow-up emails when a lead changes stage
                 </label>
+                <div class="help-text">Queues messages only. Actual sending stays off until you enable it on the Email Templates tab.</div>
             </div>
 
             <div class="form-group">
-                <label class="form-label">Email Check Interval (hours):</label>
+                <label class="form-label" for="email-check-interval">Email Check Interval (hours):</label>
                 <input type="number" class="form-input" id="email-check-interval" value="1" min="1" max="24">
             </div>
 
@@ -382,6 +406,8 @@
         let currentLeads = [];
         let currentFilter = { stage: '', search: '' };
         let leadFlowSettings = {};
+
+        function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
         function switchTab(tabName) {
             document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
@@ -447,8 +473,8 @@
                 activityItem.className = 'activity-item';
                 activityItem.innerHTML = `
                     <div class="activity-type">Lead Activity</div>
-                    <div class="activity-description">${lead.firstName} ${lead.lastName} - ${lead.stage}</div>
-                    <div class="activity-meta">${lead.company} | Last updated: ${new Date(lead.lastActivity).toLocaleDateString()}</div>`;
+                    <div class="activity-description">${escapeHtml(lead.firstName)} ${escapeHtml(lead.lastName)} - ${escapeHtml(lead.stage)}</div>
+                    <div class="activity-meta">${escapeHtml(lead.company)} | Last updated: ${new Date(lead.lastActivity).toLocaleDateString()}</div>`;
                 activitiesList.appendChild(activityItem);
             });
         }
@@ -481,11 +507,11 @@
                 leadCard.className = 'lead-card';
                 leadCard.onclick = () => selectLead(lead);
                 leadCard.innerHTML = `
-                    <div class="lead-name">${lead.firstName} ${lead.lastName}</div>
-                    <div class="lead-company">${lead.company} ${lead.jobTitle ? '• ' + lead.jobTitle : ''}</div>
+                    <div class="lead-name">${escapeHtml(lead.firstName)} ${escapeHtml(lead.lastName)}</div>
+                    <div class="lead-company">${escapeHtml(lead.company)} ${lead.jobTitle ? '• ' + escapeHtml(lead.jobTitle) : ''}</div>
                     <div class="lead-details">
-                        <span>${lead.stage}</span> | 
-                        <span>${lead.leadSource}</span> | 
+                        <span>${escapeHtml(lead.stage)}</span> |
+                        <span>${escapeHtml(lead.leadSource)}</span> |
                         <span class="lead-value">$${parseFloat(lead.value || 0).toLocaleString()}</span>
                     </div>`;
                 leadsList.appendChild(leadCard);
@@ -605,7 +631,7 @@
                 stageDiv.innerHTML = `
                     <div class="stage-header">
                         <div class="stage-name">${stage}</div>
-                        <div class="stage-count">${count}</div>
+                        <div class="stage-count">${escapeHtml(count)}</div>
                     </div>
                     <div class="stage-value">Click to view leads in this stage</div>`;
                 stageDiv.onclick = () => filterByStageAndSwitch(stage);
@@ -621,30 +647,83 @@
             loadLeads();
         }
 
+        let automationStatus = { authorized: false };
+
         function loadEmailTemplates() {
             google.script.run
                 .withSuccessHandler((settings) => {
                     leadFlowSettings = settings;
-                    updateEmailAutomationStatus();
                     displayEmailTemplates();
+                    loadAutomationStatus();
                 })
                 .withFailureHandler(onError)
                 .getLeadFlowSettings();
         }
 
+        function loadAutomationStatus() {
+            google.script.run
+                .withSuccessHandler((status) => {
+                    automationStatus = status || { authorized: false };
+                    updateEmailAutomationStatus();
+                })
+                .withFailureHandler(onError)
+                .getAutomationStatus();
+        }
+
         function updateEmailAutomationStatus() {
             const statusDiv = document.getElementById('email-automation-status');
             const toggleText = document.getElementById('automation-toggle-text');
-            
-            if (leadFlowSettings.autoEmailEnabled) {
+            const details = document.getElementById('automation-details');
+            const authorized = !!automationStatus.authorized;
+
+            if (authorized) {
                 statusDiv.className = 'automation-status enabled';
-                statusDiv.innerHTML = '<strong>Email Automation: Enabled</strong><br><span>Automated follow-ups are active</span>';
+                statusDiv.innerHTML = '<strong>Email Automation: Enabled</strong><br><span>Authorized by ' +
+                    escapeHtml(automationStatus.enabledBy || 'this account') + '</span>';
                 if (toggleText) toggleText.textContent = 'Disable Automation';
             } else {
                 statusDiv.className = 'automation-status disabled';
-                statusDiv.innerHTML = '<strong>Email Automation: Disabled</strong><br><span>Set up automated follow-ups below</span>';
+                statusDiv.innerHTML = '<strong>Email Automation: Disabled</strong><br><span>No message is sent automatically until you enable it here</span>';
                 if (toggleText) toggleText.textContent = 'Enable Automation';
             }
+
+            if (details) {
+                if (authorized) {
+                    const queue = automationStatus.queue || {};
+                    details.innerHTML =
+                        'Approved recipients: <strong>' + escapeHtml(automationStatus.approvedCount) + '</strong> &middot; ' +
+                        'Cap: <strong>' + escapeHtml(automationStatus.maxPerRun) + '</strong> per run<br>' +
+                        'Queue — scheduled: ' + escapeHtml(queue.Scheduled || 0) +
+                        ', sent: ' + escapeHtml(queue.Sent || 0) +
+                        ', held: ' + escapeHtml(queue.Held || 0) +
+                        ', failed: ' + escapeHtml(queue.Failed || 0) +
+                        ' (kept up to ' + escapeHtml(automationStatus.queueLimit) + ' entries)';
+                } else {
+                    details.textContent = '';
+                }
+            }
+        }
+
+        function approveCurrentRecipients() {
+            if (!automationStatus.authorized) {
+                showMessage('Enable automation first — there is nothing to approve recipients for.', 'error');
+                return;
+            }
+            if (!confirm('Approve every valid lead email address currently in the sheet for automated sending?')) {
+                return;
+            }
+
+            google.script.run
+                .withSuccessHandler((result) => {
+                    if (result.success) {
+                        showMessage(result.message, 'success');
+                        loadAutomationStatus();
+                    } else {
+                        showMessage(result.error, 'error');
+                    }
+                })
+                .withFailureHandler(onError)
+                .refreshApprovedRecipients(true);
         }
 
         function displayEmailTemplates() {
@@ -661,11 +740,11 @@
                 const template = templates[stage];
                 templatesHtml += `
                     <div class="email-template">
-                        <div class="template-name">${stage} - ${template.name || 'Template'}</div>
-                        <div class="template-subject">${template.subject}</div>
+                        <div class="template-name">${escapeHtml(stage)} - ${escapeHtml(template.name || 'Template')}</div>
+                        <div class="template-subject">${escapeHtml(template.subject)}</div>
                         <div class="template-actions">
-                            <button class="btn btn-small btn-secondary" onclick="editTemplate('${stage}')">Edit</button>
-                            <button class="btn btn-small btn-danger" onclick="deleteTemplate('${stage}')">Delete</button>
+                            <button class="btn btn-small btn-secondary" data-stage="${escapeHtml(stage)}" onclick="editTemplate(this.dataset.stage)">Edit</button>
+                            <button class="btn btn-small btn-danger" data-stage="${escapeHtml(stage)}" onclick="deleteTemplate(this.dataset.stage)">Delete</button>
                         </div>
                     </div>`;
             });
@@ -704,6 +783,41 @@
                 .saveLeadFlowSettings(leadFlowSettings);
         }
 
+        function editTemplate(stage) {
+            const template = (leadFlowSettings.stageEmails || {})[stage];
+            if (!template) {
+                showMessage('Template not found for stage: ' + stage, 'error');
+                return;
+            }
+            document.getElementById('template-name').value = template.name || '';
+            document.getElementById('template-subject').value = template.subject || '';
+            document.getElementById('template-body').value = template.body || '';
+            document.getElementById('template-stage').value = template.stage || stage;
+            document.getElementById('template-delay').value = template.delayHours || 24;
+            showMessage('Template loaded into the form. Save to apply changes.', 'success');
+        }
+
+        function deleteTemplate(stage) {
+            if (!leadFlowSettings.stageEmails || !leadFlowSettings.stageEmails[stage]) {
+                showMessage('Template not found for stage: ' + stage, 'error');
+                return;
+            }
+
+            delete leadFlowSettings.stageEmails[stage];
+
+            google.script.run
+                .withSuccessHandler((result) => {
+                    if (result.success) {
+                        showMessage('Template deleted', 'success');
+                        displayEmailTemplates();
+                    } else {
+                        showMessage('Failed to delete template: ' + result.error, 'error');
+                    }
+                })
+                .withFailureHandler(onError)
+                .saveLeadFlowSettings(leadFlowSettings);
+        }
+
         function clearTemplateForm() {
             document.getElementById('template-name').value = '';
             document.getElementById('template-subject').value = '';
@@ -712,8 +826,22 @@
         }
 
         function toggleEmailAutomation() {
+            const enabling = !automationStatus.authorized;
+            const maxPerRun = Math.min(Math.max(parseInt(document.getElementById('automation-max-per-run')?.value) || 25, 1), 50);
+
+            if (enabling && !confirm(
+                'Enable automated email sending?\n\n' +
+                'LeadFlow will send follow-up emails from your Google account every hour, ' +
+                'without asking again, to at most ' + maxPerRun + ' recipients per run.\n\n' +
+                'Only the lead addresses currently in the sheet are approved. Messages queued ' +
+                'for any other address will be held until you approve them.')) {
+                return;
+            }
+
             const config = {
-                enabled: !leadFlowSettings.autoEmailEnabled,
+                enabled: enabling,
+                confirmAutomatedSending: enabling,
+                maxPerRun: maxPerRun,
                 checkInterval: parseInt(document.getElementById('email-check-interval')?.value) || 1,
                 stageEmails: leadFlowSettings.stageEmails || {}
             };
@@ -723,7 +851,7 @@
                     if (result.success) {
                         showMessage(result.message, 'success');
                         leadFlowSettings.autoEmailEnabled = config.enabled;
-                        updateEmailAutomationStatus();
+                        loadAutomationStatus();
                     } else {
                         showMessage('Failed to toggle automation: ' + result.error, 'error');
                     }
@@ -755,7 +883,7 @@
             Object.keys(analytics.stageDistribution).forEach(stage => {
                 const count = analytics.stageDistribution[stage];
                 stageHtml += `<div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                    <span>${stage}</span><span><strong>${count}</strong></span></div>`;
+                    <span>${escapeHtml(stage)}</span><span><strong>${escapeHtml(count)}</strong></span></div>`;
             });
             stageDistribution.innerHTML = stageHtml;
 
@@ -764,7 +892,7 @@
             Object.keys(analytics.sourceDistribution).forEach(source => {
                 const count = analytics.sourceDistribution[source];
                 sourceHtml += `<div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                    <span>${source}</span><span><strong>${count}</strong></span></div>`;
+                    <span>${escapeHtml(source)}</span><span><strong>${escapeHtml(count)}</strong></span></div>`;
             });
             sourceDistribution.innerHTML = sourceHtml;
 
@@ -773,7 +901,7 @@
             Object.keys(analytics.topPerformers).forEach(performer => {
                 const data = analytics.topPerformers[performer];
                 performerHtml += `<div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
-                    <span>${performer}</span><span><strong>${data.deals} deals ($${data.value.toLocaleString()})</strong></span></div>`;
+                    <span>${escapeHtml(performer)}</span><span><strong>${escapeHtml(data.deals)} deals ($${data.value.toLocaleString()})</strong></span></div>`;
             });
             topPerformers.innerHTML = performerHtml || 'No closed deals yet';
         }
@@ -814,7 +942,7 @@
         }
 
         function showMessage(message, type) {
-            document.getElementById('status-message').innerHTML = `<div class="${type}">${message}</div>`;
+            document.getElementById('status-message').innerHTML = `<div class="${type}">${escapeHtml(message)}</div>`;
             setTimeout(() => document.getElementById('status-message').innerHTML = '', 5000);
         }
 

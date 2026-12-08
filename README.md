@@ -17,6 +17,7 @@ LeadFlow is a lightweight CRM and lead management system built directly within G
 *   **Automated Follow-ups:**
     *   Set up automated email reminders for follow-up tasks.
     *   Send personalized emails to leads based on their pipeline stage.
+    *   **Off by default.** Automated sending only starts after an explicit, confirmed opt-in on the Email Templates tab. That opt-in is stored against the account that granted it (User Properties), not in the shared spreadsheet, so another editor cannot switch sending on. Enabling it approves the lead addresses present at that moment; messages queued afterwards for any other address are held rather than sent until you approve them. Each run is capped (default 25, hard limit 50 messages), every recipient address is validated, and every send, hold, and failure is written to the Activities sheet along with the account that queued the message.
 *   **Reporting & Analytics:**
     *   Generate reports on lead conversion rates, pipeline velocity, and sales forecasting.
     *   Visualize key sales metrics with charts and dashboards.
