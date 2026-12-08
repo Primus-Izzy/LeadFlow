@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LeadFlow - CRM Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Google Sans', sans-serif; font-size: 14px; line-height: 1.5; color: #202124; background-color: #ffffff; }
+        .container { padding: 16px; max-width: 100%; }
+        .header { text-align: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #e8eaed; }
+        .header h1 { font-size: 20px; font-weight: 500; color: #1a73e8; margin-bottom: 4px; }
+        .header p { font-size: 12px; color: #5f6368; }
+        .tabs { display: flex; border-bottom: 1px solid #e8eaed; margin-bottom: 20px; overflow-x: auto; }
+        .tab { flex: 1; padding: 12px 8px; text-align: center; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; font-weight: 500; font-size: 11px; white-space: nowrap; min-width: 70px; }
+        .tab:hover { background-color: #f8f9fa; }
+        .tab.active { color: #1a73e8; border-bottom-color: #1a73e8; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .form-group { margin-bottom: 16px; }
+        .form-label { display: block; font-weight: 500; margin-bottom: 6px; font-size: 13px; color: #3c4043; }
+        .form-input, .form-select, .form-textarea { width: 100%; padding: 8px 12px; border: 1px solid #dadce0; border-radius: 4px; font-size: 13px; transition: border-color 0.2s; font-family: inherit; }
+        .form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2); }
+        .form-textarea { resize: vertical; min-height: 80px; }
+        .input-group { display: flex; gap: 8px; }
+        .input-group .form-input { flex: 1; }
+        .btn { padding: 8px 16px; border: none; border-radius: 4px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-primary { background-color: #1a73e8; color: white; }
+        .btn-primary:hover { background-color: #1557b0; }
+        .btn-secondary { background-color: #f8f9fa; color: #3c4043; border: 1px solid #dadce0; }
+        .btn-secondary:hover { background-color: #e8f0fe; }
+        .btn-success { background-color: #34a853; color: white; }
+        .btn-success:hover { background-color: #2d9643; }
+        .btn-warning { background-color: #fbbc04; color: #202124; }
+        .btn-warning:hover { background-color: #f9ab00; }
+        .btn-danger { background-color: #ea4335; color: white; }
+        .btn-danger:hover { background-color: #d33b2c; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-full { width: 100%; justify-content: center; }
+        .btn-small { padding: 6px 12px; font-size: 12px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+        .stat-card { background-color: #f8f9fa; border-radius: 8px; padding: 12px; text-align: center; border: 1px solid #e8eaed; }
+        .stat-number { font-size: 24px; font-weight: 600; color: #1a73e8; margin-bottom: 4px; }
+        .stat-label { font-size: 12px; color: #5f6368; }
+        .pipeline-stage { background-color: #ffffff; border: 1px solid #e8eaed; border-radius: 6px; padding: 12px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; }
+        .pipeline-stage:hover { border-color: #1a73e8; background-color: #f8f9fa; }
+        .pipeline-stage.selected { border-color: #1a73e8; background-color: #e8f0fe; }
+        .stage-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .stage-name { font-weight: 500; color: #3c4043; }
+        .stage-count { background-color: #1a73e8; color: white; border-radius: 12px; padding: 2px 8px; font-size: 12px; }
+        .stage-value { font-size: 12px; color: #5f6368; }
+        .lead-card { border: 1px solid #e8eaed; border-radius: 6px; padding: 12px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; }
+        .lead-card:hover { border-color: #1a73e8; background-color: #f8f9fa; }
+        .lead-card.selected { border-color: #1a73e8; background-color: #e8f0fe; }
+        .lead-name { font-weight: 500; margin-bottom: 4px; }
+        .lead-company { font-size: 12px; color: #5f6368; margin-bottom: 4px; }
+        .lead-details { font-size: 12px; color: #5f6368; }
+        .lead-value { font-weight: 500; color: #34a853; }
+        .activity-item { border-left: 3px solid #1a73e8; padding: 8px 12px; margin-bottom: 8px; background-color: #f8f9fa; border-radius: 0 4px 4px 0; }
+        .activity-type { font-weight: 500; font-size: 12px; color: #1a73e8; }
+        .activity-description { font-size: 13px; margin: 4px 0; }
+        .activity-meta { font-size: 11px; color: #5f6368; }
+        .email-template { border: 1px solid #e8eaed; border-radius: 6px; padding: 12px; margin-bottom: 8px; }
+        .template-name { font-weight: 500; margin-bottom: 8px; }
+        .template-subject { font-size: 12px; color: #5f6368; margin-bottom: 4px; }
+        .template-actions { display: flex; gap: 8px; margin-top: 8px; }
+        .stage-filter { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 16px; }
+        .stage-chip { padding: 4px 8px; border-radius: 12px; font-size: 11px; cursor: pointer; transition: all 0.2s; border: 1px solid #dadce0; background-color: #ffffff; }
+        .stage-chip.active { background-color: #1a73e8; color: white; border-color: #1a73e8; }
+        .stage-chip:hover { background-color: #f0f0f0; }
+        .stage-chip.active:hover { background-color: #1557b0; }
+        .search-box { position: relative; margin-bottom: 16px; }
+        .search-box input { padding-left: 40px; }
+        .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #5f6368; font-size: 18px; }
+        .automation-status { padding: 12px; border-radius: 6px; margin-bottom: 16px; text-align: center; }
+        .automation-status.enabled { background-color: #e6f4ea; color: #137333; }
+        .automation-status.disabled { background-color: #fce8e6; color: #d93025; }
+        .hidden { display: none !important; }
+        .success { background-color: #e6f4ea; color: #137333; padding: 8px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; }
+        .error { background-color: #fce8e6; color: #d93025; padding: 8px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; }
+        .warning { background-color: #fef7e0; color: #ea8600; padding: 8px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 12px; }
+        .help-text { font-size: 12px; color: #5f6368; margin-top: 4px; }
+        .loading { text-align: center; padding: 20px; color: #5f6368; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="material-icons" style="vertical-align: middle; margin-right: 8px;">trending_up</i>LeadFlow</h1>
+            <p>CRM & Sales Pipeline Management</p>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('dashboard')">Dashboard</div>
+            <div class="tab" onclick="switchTab('leads')">Leads</div>
+            <div class="tab" onclick="switchTab('pipeline')">Pipeline</div>
+            <div class="tab" onclick="switchTab('email')">Email</div>
+            <div class="tab" onclick="switchTab('analytics')">Analytics</div>
+            <div class="tab" onclick="switchTab('settings')">Settings</div>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard-tab" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="total-leads">0</div>
+                    <div class="stat-label">Total Leads</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="pipeline-value">$0</div>
+                    <div class="stat-label">Pipeline Value</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="conversion-rate">0%</div>
+                    <div class="stat-label">Conversion Rate</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="avg-deal-size">$0</div>
+                    <div class="stat-label">Avg Deal Size</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <button class="btn btn-primary btn-full" onclick="refreshDashboard()">
+                    <i class="material-icons">refresh</i>
+                    Refresh Dashboard
+                </button>
+            </div>
+
+            <div id="recent-activities">
+                <div class="form-label">Recent Activities</div>
+                <div id="activities-list">
+                    <div class="loading">Loading activities...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leads Tab -->
+        <div id="leads-tab" class="tab-content">
+            <div class="form-group">
+                <button class="btn btn-success btn-full" onclick="showAddLeadForm()">
+                    <i class="material-icons">person_add</i>
+                    Add New Lead
+                </button>
+            </div>
+
+            <div class="search-box">
+                <i class="material-icons search-icon">search</i>
+                <input type="text" class="form-input" id="lead-search" placeholder="Search leads..." onkeyup="filterLeads()">
+            </div>
+
+            <div class="stage-filter" id="stage-filter">
+                <div class="stage-chip active" data-stage="" onclick="filterByStage('')">All</div>
+                <div class="stage-chip" data-stage="New" onclick="filterByStage('New')">New</div>
+                <div class="stage-chip" data-stage="Qualified" onclick="filterByStage('Qualified')">Qualified</div>
+                <div class="stage-chip" data-stage="Proposal" onclick="filterByStage('Proposal')">Proposal</div>
+                <div class="stage-chip" data-stage="Negotiation" onclick="filterByStage('Negotiation')">Negotiation</div>
+                <div class="stage-chip" data-stage="Closed Won" onclick="filterByStage('Closed Won')">Won</div>
+                <div class="stage-chip" data-stage="Closed Lost" onclick="filterByStage('Closed Lost')">Lost</div>
+            </div>
+
+            <div id="leads-list">
+                <div class="loading">Loading leads...</div>
+            </div>
+
+            <!-- Add Lead Form Modal -->
+            <div id="add-lead-form" class="hidden">
+                <div style="border-top: 2px solid #1a73e8; padding-top: 16px; margin-top: 16px;">
+                    <div class="form-label" style="margin-bottom: 12px;">Add New Lead</div>
+                    
+                    <div class="input-group">
+                        <input type="text" class="form-input" id="new-first-name" placeholder="First Name">
+                        <input type="text" class="form-input" id="new-last-name" placeholder="Last Name">
+                    </div>
+
+                    <div class="form-group">
+                        <input type="email" class="form-input" id="new-email" placeholder="Email Address">
+                    </div>
+
+                    <div class="input-group">
+                        <input type="text" class="form-input" id="new-phone" placeholder="Phone">
+                        <input type="text" class="form-input" id="new-company" placeholder="Company">
+                    </div>
+
+                    <div class="form-group">
+                        <input type="text" class="form-input" id="new-job-title" placeholder="Job Title">
+                    </div>
+
+                    <div class="input-group">
+                        <select class="form-select" id="new-lead-source">
+                            <option value="">Lead Source</option>
+                            <option value="Website">Website</option>
+                            <option value="Referral">Referral</option>
+                            <option value="Cold Call">Cold Call</option>
+                            <option value="Social Media">Social Media</option>
+                            <option value="Email Campaign">Email Campaign</option>
+                            <option value="Trade Show">Trade Show</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <select class="form-select" id="new-stage">
+                            <option value="New">New</option>
+                            <option value="Qualified">Qualified</option>
+                            <option value="Proposal">Proposal</option>
+                            <option value="Negotiation">Negotiation</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="number" class="form-input" id="new-value" placeholder="Deal Value ($)">
+                        <input type="number" class="form-input" id="new-probability" placeholder="Probability (%)" min="0" max="100">
+                    </div>
+
+                    <div class="form-group">
+                        <textarea class="form-textarea" id="new-notes" placeholder="Notes about this lead..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <button class="btn btn-success" onclick="saveLead()">
+                            <i class="material-icons">save</i>
+                            Save Lead
+                        </button>
+                        <button class="btn btn-secondary" onclick="hideAddLeadForm()">
+                            <i class="material-icons">cancel</i>
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pipeline Tab -->
+        <div id="pipeline-tab" class="tab-content">
+            <div class="form-group">
+                <button class="btn btn-primary btn-full" onclick="loadPipelineView()">
+                    <i class="material-icons">view_column</i>
+                    Refresh Pipeline
+                </button>
+            </div>
+
+            <div id="pipeline-stages">
+                <div class="loading">Loading pipeline...</div>
+            </div>
+        </div>
+
+        <!-- Email Templates Tab -->
+        <div id="email-tab" class="tab-content">
+            <div class="automation-status disabled" id="email-automation-status">
+                <strong>Email Automation: Disabled</strong><br>
+                <span>Set up automated follow-ups below</span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Email Template Name:</label>
+                <input type="text" class="form-input" id="template-name" placeholder="Welcome Email">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Email Subject:</label>
+                <input type="text" class="form-input" id="template-subject" placeholder="Welcome to {company}!">
+                <div class="help-text">Use {firstName}, {lastName}, {company} for personalization</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Email Body:</label>
+                <textarea class="form-textarea" id="template-body" placeholder="Hi {firstName},&#10;&#10;Thank you for your interest in our services..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Trigger Stage:</label>
+                <select class="form-select" id="template-stage">
+                    <option value="New">New Lead</option>
+                    <option value="Qualified">Qualified</option>
+                    <option value="Proposal">Proposal Sent</option>
+                    <option value="Negotiation">In Negotiation</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Delay (hours):</label>
+                <input type="number" class="form-input" id="template-delay" value="24" min="1" max="168">
+            </div>
+
+            <div class="form-group">
+                <button class="btn btn-success btn-full" onclick="saveEmailTemplate()">
+                    <i class="material-icons">save</i>
+                    Save Email Template
+                </button>
+            </div>
+
+            <div class="form-group">
+                <button class="btn btn-primary btn-full" onclick="toggleEmailAutomation()">
+                    <i class="material-icons">autorenew</i>
+                    <span id="automation-toggle-text">Enable Automation</span>
+                </button>
+            </div>
+
+            <div id="email-templates-list">
+                <div class="form-label">Saved Templates</div>
+                <div class="loading">Loading templates...</div>
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="analytics-tab" class="tab-content">
+            <div class="form-group">
+                <button class="btn btn-primary btn-full" onclick="generateAnalytics()">
+                    <i class="material-icons">analytics</i>
+                    Generate Analytics Report
+                </button>
+            </div>
+
+            <div id="analytics-results" class="hidden">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="analytics-total-leads">0</div>
+                        <div class="stat-label">Total Leads</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="analytics-pipeline-value">$0</div>
+                        <div class="stat-label">Pipeline Value</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="form-label">Stage Distribution</div>
+                    <div id="stage-distribution"></div>
+                </div>
+
+                <div class="form-group">
+                    <div class="form-label">Lead Sources</div>
+                    <div id="source-distribution"></div>
+                </div>
+
+                <div class="form-group">
+                    <div class="form-label">Top Performers</div>
+                    <div id="top-performers"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settings-tab" class="tab-content">
+            <div class="form-group">
+                <label class="form-label">Default Pipeline Stages:</label>
+                <textarea class="form-textarea" id="default-stages" placeholder="New&#10;Qualified&#10;Proposal&#10;Negotiation&#10;Closed Won&#10;Closed Lost"></textarea>
+                <div class="help-text">One stage per line</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Default Lead Sources:</label>
+                <textarea class="form-textarea" id="default-sources" placeholder="Website&#10;Referral&#10;Cold Call&#10;Social Media&#10;Email Campaign"></textarea>
+                <div class="help-text">One source per line</div>
+            </div>
+
+            <div class="form-group">
+                <label style="display: flex; align-items: center; gap: 8px;">
+                    <input type="checkbox" id="auto-email-enabled">
+                    Enable automated email follow-ups
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Email Check Interval (hours):</label>
+                <input type="number" class="form-input" id="email-check-interval" value="1" min="1" max="24">
+            </div>
+
+            <div class="form-group">
+                <button class="btn btn-success btn-full" onclick="saveSettings()">
+                    <i class="material-icons">save</i>
+                    Save Settings
+                </button>
+            </div>
+        </div>
+
+        <div id="status-message"></div>
+    </div>
+
+    <script>
+        let currentLeads = [];
+        let currentFilter = { stage: '', search: '' };
+        let leadFlowSettings = {};
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+
+            if (tabName === 'dashboard') {
+                refreshDashboard();
+            } else if (tabName === 'leads') {
+                loadLeads();
+            } else if (tabName === 'pipeline') {
+                loadPipelineView();
+            } else if (tabName === 'email') {
+                loadEmailTemplates();
+            } else if (tabName === 'settings') {
+                loadSettings();
+            }
+        }
+
+        function refreshDashboard() {
+            google.script.run
+                .withSuccessHandler((result) => {
+                    if (result.success) {
+                        displayDashboardStats(result.analytics);
+                    }
+                })
+                .withFailureHandler(onError)
+                .generatePipelineAnalytics();
+
+            loadRecentActivities();
+        }
+
+        function loadRecentActivities() {
+            google.script.run
+                .withSuccessHandler((result) => {
+                    if (result.success) {
+                        displayRecentActivities(result.leads.slice(0, 5));
+                    }
+                })
+                .withFailureHandler(onError)
+                .getLeads({});
+        }
+
+        function displayDashboardStats(analytics) {
+            document.getElementById('total-leads').textContent = analytics.totalLeads;
+            document.getElementById('pipeline-value').textContent = '$' + analytics.totalPipelineValue.toLocaleString();
+            document.getElementById('conversion-rate').textContent = analytics.conversionRates.overall || '0%';
+            document.getElementById('avg-deal-size').textContent = '$' + Math.round(analytics.averageDealSize).toLocaleString();
+        }
+
+        function displayRecentActivities(leads) {
+            const activitiesList = document.getElementById('activities-list');
+            activitiesList.innerHTML = '';
+
+            if (leads.length === 0) {
+                activitiesList.innerHTML = '<div class="loading">No recent activities</div>';
+                return;
+            }
+
+            leads.forEach(lead => {
+                const activityItem = document.createElement('div');
+                activityItem.className = 'activity-item';
+                activityItem.innerHTML = `
+                    <div class="activity-type">Lead Activity</div>
+                    <div class="activity-description">${lead.firstName} ${lead.lastName} - ${lead.stage}</div>
+                    <div class="activity-meta">${lead.company} | Last updated: ${new Date(lead.lastActivity).toLocaleDateString()}</div>`;
+                activitiesList.appendChild(activityItem);
+            });
+        }
+
+        function loadLeads() {
+            google.script.run
+                .withSuccessHandler((result) => {
+                    if (result.success) {
+                        currentLeads = result.leads;
+                        displayLeads(result.leads);
+                    } else {
+                        showMessage('Failed to load leads: ' + result.error, 'error');
+                    }
+                })
+                .withFailureHandler(onError)
+                .getLeads(currentFilter);
+        }
+
+        function displayLeads(leads) {
+            const leadsList = document.getElementById('leads-list');
+            leadsList.innerHTML = '';
+
+            if (leads.length === 0) {
+                leadsList.innerHTML = '<div class="loading">No leads found</div>';
+                return;
+            }
+
+            leads.forEach(lead => {
+                const leadCard = document.createElement('div');
+                leadCard.className = 'lead-card';
+                leadCard.onclick = () => selectLead(lead);
+                leadCard.innerHTML = `
+                    <div class="lead-name">${lead.firstName} ${lead.lastName}</div>
+                    <div class="lead-company">${lead.company} ${lead.jobTitle ? '• ' + lead.jobTitle : ''}</div>
+                    <div class="lead-details">
+                        <span>${lead.stage}</span> | 
+                        <span>${lead.leadSource}</span> | 
+                        <span class="lead-value">$${parseFloat(lead.value || 0).toLocaleString()}</span>
+                    </div>`;
+                leadsList.appendChild(leadCard);
+            });
+        }
+
+        function selectLead(lead) {
+            document.querySelectorAll('.lead-card').forEach(card => card.classList.remove('selected'));
+            event.target.closest('.lead-card').classList.add('selected');
+            
+            showMessage(`Selected: ${lead.firstName} ${lead.lastName}`, 'success');
+        }
+
+        function filterLeads() {
+            const searchTerm = document.getElementById('lead-search').value.toLowerCase();
+            currentFilter.search = searchTerm;
+            
+            const filteredLeads = currentLeads.filter(lead => {
+                const searchText = `${lead.firstName} ${lead.lastName} ${lead.email} ${lead.company}`.toLowerCase();
+                const matchesSearch = !searchTerm || searchText.includes(searchTerm);
+                const matchesStage = !currentFilter.stage || lead.stage === currentFilter.stage;
+                return matchesSearch && matchesStage;
+            });
+            
+            displayLeads(filteredLeads);
+        }
+
+        function filterByStage(stage) {
+            currentFilter.stage = stage;
+            
+            document.querySelectorAll('.stage-chip').forEach(chip => chip.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            filterLeads();
+        }
+
+        function showAddLeadForm() {
+            document.getElementById('add-lead-form').classList.remove('hidden');
+        }
+
+        function hideAddLeadForm() {
+            document.getElementById('add-lead-form').classList.add('hidden');
+            clearAddLeadForm();
+        }
+
+        function clearAddLeadForm() {
+            document.getElementById('new-first-name').value = '';
+            document.getElementById('new-last-name').value = '';
+            document.getElementById('new-email').value = '';
+            document.getElementById('new-phone').value = '';
+            document.getElementById('new-company').value = '';
+            document.getElementById('new-job-title').value = '';
+            document.getElementById('new-lead-source').value = '';
+            document.getElementById('new-stage').value = 'New';
+            document.getElementById('new-value').value = '';
+            document.getElementById('new-probability').value = '';
+            document.getElementById('new-notes').value = '';
+        }
+
+        function saveLead() {
+            const leadData = {
+                firstName: document.getElementById('new-first-name').value.trim(),
+                lastName: document.getElementById('new-last-name').value.trim(),
+                email: document.getElementById('new-email').value.trim(),
+                phone: document.getElementById('new-phone').value.trim(),
+                company: document.getElementById('new-company').value.trim(),
+                jobTitle: document.getElementById('new-job-title').value.trim(),
+                leadSource: document.getElementById('new-lead-source').value,
+                stage: document.getElementById('new-stage').value,
+                value: parseFloat(document.getElementById('new-value').value) || 0,
+                probability: parseInt(document.getElementById('new-probability').value) || 0,
+                notes: document.getElementById('new-notes').value.trim()
+            };
+
+            if (!leadData.firstName || !leadData.lastName) {
+                showMessage('First name and last name are required.', 'error');
+                return;
+            }
+
+            google.script.run
+                .withSuccessHandler((result) => {
+                    if (result.success) {
+                        showMessage(result.message, 'success');
+                        hideAddLeadForm();
+                        loadLeads();
+                    } else {
+                        showMessage('Failed to save lead: ' + result.error, 'error');
+                    }
+                })
+                .withFailureHandler(onError)
+                .addLead(leadData);
+        }
+
+        function loadPipelineView() {
+            google.script.run
+                .withSuccessHandler((result) => {
+                    if (result.success) {
+                        displayPipelineStages(result.analytics);
+                    } else {
+                        showMessage('Failed to load pipeline: ' + result.error, 'error');
+                    }
+                })
+                .withFailureHandler(onError)
+                .generatePipelineAnalytics();
+        }
+
+        function displayPipelineStages(analytics) {
+            const pipelineStages = document.getElementById('pipeline-stages');
+            pipelineStages.innerHTML = '';
+
+            const stages = ['New', 'Qualified', 'Proposal', 'Negotiation', 'Closed Won', 'Closed Lost'];
+            
+            stages.forEach(stage => {
+                const count = analytics.stageDistribution[stage] || 0;
+                const stageDiv = document.createElement('div');
+                stageDiv.className = 'pipeline-stage';
+                stageDiv.innerHTML = `
+                    <div class="stage-header">
+                        <div class="stage-name">${stage}</div>
+                        <div class="stage-count">${count}</div>
+                    </div>
+                    <div class="stage-value">Click to view leads in this stage</div>`;
+                stageDiv.onclick = () => filterByStageAndSwitch(stage);
+                pipelineStages.appendChild(stageDiv);
+            });
+        }
+
+        function filterByStageAndSwitch(stage) {
+            currentFilter.stage = stage;
+            switchTab('leads');
+            document.querySelector(`[data-stage="${stage}"]`).classList.add('active');
+            document.querySelector('[data-stage=""]').classList.remove('active');
+            loadLeads();
+        }
+
+        function loadEmailTemplates() {
+            google.script.run
+                .withSuccessHandler((settings) => {
+                    leadFlowSettings = settings;
+                    updateEmailAutomationStatus();
+                    displayEmailTemplates();
+                })
+                .withFailureHandler(onError)
+                .getLeadFlowSettings();
+        }
+
+        function updateEmailAutomationStatus() {
+            const statusDiv = document.getElementById('email-automation-status');
+            const toggleText = document.getElementById('automation-toggle-text');
+            
+            if (leadFlowSettings.autoEmailEnabled) {
+                statusDiv.className = 'automation-status enabled';
+                statusDiv.innerHTML = '<strong>Email Automation: Enabled</strong><br><span>Automated follow-ups are active</span>';
+                if (toggleText) toggleText.textContent = 'Disable Automation';
+            } else {
+                statusDiv.className = 'automation-status disabled';
+                statusDiv.innerHTML = '<strong>Email Automation: Disabled</strong><br><span>Set up automated follow-ups below</span>';
+                if (toggleText) toggleText.textContent = 'Enable Automation';
+            }
+        }
+
+        function displayEmailTemplates() {
+            const templatesList = document.getElementById('email-templates-list');
+            const templates = leadFlowSettings.stageEmails || {};
+            
+            if (Object.keys(templates).length === 0) {
+                templatesList.innerHTML = '<div class="form-label">Saved Templates</div><div class="loading">No templates saved</div>';
+                return;
+            }
+
+            let templatesHtml = '<div class="form-label">Saved Templates</div>';
+            Object.keys(templates).forEach(stage => {
+                const template = templates[stage];
+                templatesHtml += `
+                    <div class="email-template">
+                        <div class="template-name">${stage} - ${template.name || 'Template'}</div>
+                        <div class="template-subject">${template.subject}</div>
+                        <div class="template-actions">
+                            <button class="btn btn-small btn-secondary" onclick="editTemplate('${stage}')">Edit</button>
+                            <button class="btn btn-small btn-danger" onclick="deleteTemplate('${stage}')">Delete</button>
+                        </div>
+                    </div>`;
+            });
+            
+            templatesList.innerHTML = templatesHtml;
+        }
+
+        function saveEmailTemplate() {
+            const templateData = {
+                name: document.getElementById('template-name').value.trim(),
+                subject: document.getElementById('template-subject').value.trim(),
+                body: document.getElementById('template-body').value.trim(),
+                stage: document.getElementById('template-stage').value,
+                delayHours: parseInt(document.getElementById('template-delay').value) || 24
+            };
+
+            if (!templateData.name || !templateData.subject || !templateData.body) {
+                showMessage('Please fill in all template fields.', 'error');
+                return;
+            }
+
+            leadFlowSettings.stageEmails = leadFlowSettings.stageEmails || {};
+            leadFlowSettings.stageEmails[templateData.stage] = templateData;
+
+            google.script.run
+                .withSuccessHandler((result) => {
+                    if (result.success) {
+                        showMessage('Email template saved successfully', 'success');
+                        clearTemplateForm();
+                        displayEmailTemplates();
+                    } else {
+                        showMessage('Failed to save template: ' + result.error, 'error');
+                    }
+                })
+                .withFailureHandler(onError)
+                .saveLeadFlowSettings(leadFlowSettings);
+        }
+
+        function clearTemplateForm() {
+            document.getElementById('template-name').value = '';
+            document.getElementById('template-subject').value = '';
+            document.getElementById('template-body').value = '';
+            document.getElementById('template-delay').value = '24';
+        }
+
+        function toggleEmailAutomation() {
+            const config = {
+                enabled: !leadFlowSettings.autoEmailEnabled,
+                checkInterval: parseInt(document.getElementById('email-check-interval')?.value) || 1,
+                stageEmails: leadFlowSettings.stageEmails || {}
+            };
+
+            google.script.run
+                .withSuccessHandler((result) => {
+                    if (result.success) {
+                        showMessage(result.message, 'success');
+                        leadFlowSettings.autoEmailEnabled = config.enabled;
+                        updateEmailAutomationStatus();
+                    } else {
+                        showMessage('Failed to toggle automation: ' + result.error, 'error');
+                    }
+                })
+                .withFailureHandler(onError)
+                .setupAutomatedFollowUps(config);
+        }
+
+        function generateAnalytics() {
+            google.script.run
+                .withSuccessHandler((result) => {
+                    if (result.success) {
+                        displayAnalytics(result.analytics);
+                        document.getElementById('analytics-results').classList.remove('hidden');
+                    } else {
+                        showMessage('Failed to generate analytics: ' + result.error, 'error');
+                    }
+                })
+                .withFailureHandler(onError)
+                .generatePipelineAnalytics();
+        }
+
+        function displayAnalytics(analytics) {
+            document.getElementById('analytics-total-leads').textContent = analytics.totalLeads;
+            document.getElementById('analytics-pipeline-value').textContent = '$' + analytics.totalPipelineValue.toLocaleString();
+
+            const stageDistribution = document.getElementById('stage-distribution');
+            let stageHtml = '';
+            Object.keys(analytics.stageDistribution).forEach(stage => {
+                const count = analytics.stageDistribution[stage];
+                stageHtml += `<div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                    <span>${stage}</span><span><strong>${count}</strong></span></div>`;
+            });
+            stageDistribution.innerHTML = stageHtml;
+
+            const sourceDistribution = document.getElementById('source-distribution');
+            let sourceHtml = '';
+            Object.keys(analytics.sourceDistribution).forEach(source => {
+                const count = analytics.sourceDistribution[source];
+                sourceHtml += `<div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                    <span>${source}</span><span><strong>${count}</strong></span></div>`;
+            });
+            sourceDistribution.innerHTML = sourceHtml;
+
+            const topPerformers = document.getElementById('top-performers');
+            let performerHtml = '';
+            Object.keys(analytics.topPerformers).forEach(performer => {
+                const data = analytics.topPerformers[performer];
+                performerHtml += `<div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                    <span>${performer}</span><span><strong>${data.deals} deals ($${data.value.toLocaleString()})</strong></span></div>`;
+            });
+            topPerformers.innerHTML = performerHtml || 'No closed deals yet';
+        }
+
+        function loadSettings() {
+            google.script.run
+                .withSuccessHandler((settings) => {
+                    leadFlowSettings = settings;
+                    document.getElementById('default-stages').value = settings.defaultStages.join('\n');
+                    document.getElementById('default-sources').value = settings.defaultSources.join('\n');
+                    document.getElementById('auto-email-enabled').checked = settings.autoEmailEnabled;
+                    document.getElementById('email-check-interval').value = settings.checkInterval;
+                })
+                .withFailureHandler(onError)
+                .getLeadFlowSettings();
+        }
+
+        function saveSettings() {
+            const settings = {
+                ...leadFlowSettings,
+                defaultStages: document.getElementById('default-stages').value.split('\n').filter(s => s.trim()),
+                defaultSources: document.getElementById('default-sources').value.split('\n').filter(s => s.trim()),
+                autoEmailEnabled: document.getElementById('auto-email-enabled').checked,
+                checkInterval: parseInt(document.getElementById('email-check-interval').value) || 1
+            };
+
+            google.script.run
+                .withSuccessHandler((result) => {
+                    if (result.success) {
+                        showMessage(result.message, 'success');
+                        leadFlowSettings = settings;
+                    } else {
+                        showMessage('Failed to save settings: ' + result.error, 'error');
+                    }
+                })
+                .withFailureHandler(onError)
+                .saveLeadFlowSettings(settings);
+        }
+
+        function showMessage(message, type) {
+            document.getElementById('status-message').innerHTML = `<div class="${type}">${message}</div>`;
+            setTimeout(() => document.getElementById('status-message').innerHTML = '', 5000);
+        }
+
+        function onError(error) {
+            showMessage('Error: ' + error.toString(), 'error');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            refreshDashboard();
+            loadSettings();
+        });
+    </script>
+</body>
+</html>
